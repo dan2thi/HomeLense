@@ -63,6 +63,12 @@ Run the existing tests with `mvn -f backend/pom.xml test`. For an interactive te
 
 Flyway creates the schema from `backend/src/main/resources/db/migration/V1__create_home_schema.sql`. The initial migration reserves an unconfigured house for the existing single-home API. The dashboard stays empty until you save the first home. No data is imported from an H2 database. Hibernate validates the schema at startup. For future changes, add a new numbered migration and leave previously applied files unchanged.
 
+### Reset HomeLense data
+
+[scripts/db/reset-data.sql](scripts/db/reset-data.sql) works with both H2 and MariaDB. It permanently deletes every home's data and uploaded files from the selected database. It preserves the schema, Flyway migration history, and generated ID counters. After the reset, the dashboard is empty and you can add a new home.
+
+Stop HomeLense and back up the database first. In IntelliJ's Database tool window or another SQL client, connect to the intended HomeLense database and select its schema. For local H2, check that the connection points to `data/homelense-dev.mv.db`. Run the whole SQL file on one connection with execution set to stop on the first error. If a statement fails before `COMMIT`, run `ROLLBACK` on the same connection. Disconnect the H2 client before restarting HomeLense.
+
 ## Backend conventions
 
 The base package is `com.dan.homelense`. Controllers translate HTTP requests and delegate to service interfaces. The transactional implementations in `service.impl` use Spring Data JPA repositories. The four service areas are homes, appliances, tasks and records. Request types are in `dto`. JPA entities are in `entity`.
