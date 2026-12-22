@@ -17,23 +17,25 @@ Use **Profile** to set a local name and **Notifications** to see the upcoming an
 
 ## Home overview and areas
 
-Open a home card to see its details, care score and tasks due within seven days or overdue. Use **Manage** to edit the home and **Search** to find an area, appliance or task. **Colors & paint** opens the room and paint catalog. **Utilities** opens the utility tracker. Documents is a preview.
+Open a home card to see its details, care score and tasks due within seven days or overdue. Use **Manage** to edit the home and **Search** to find an area, appliance or task. **Colors & paint** opens the room and paint catalog. **Utilities** opens the utility tracker. **Documents** opens Home records and files from service history.
 
 Select an area to see appliances with their tasks, followed by standalone tasks. Use **Add appliance** to register a device. Choose **Add task** on a device to link the new task to it, or use the button at the top and leave **Appliance** set to **None** for a standalone task. You can also type a custom area when adding an appliance or standalone task. Moving an appliance moves its linked tasks with it.
 
-Select a task card in an area to open its dedicated page. Edit its details and save changes, or use **Log maintenance** above the task-specific history. The history lists the newest completion first. Use **Log work** on an area card to record a completion directly. **Completed** shows finished one-time tasks. Recurring tasks return to the schedule with their next due date. Each task keeps its individual completions. Archived tasks can be found using the **Archived** filter in their area.
+Select a task card in an area to open its dedicated page. Edit its details and save changes, or use **Log maintenance** above the task-specific history. The history lists the newest completion first. Use **Log work** on an area card to record a completion directly.
+
+Area task badges use the home's local date. **Overdue** (red) means the due date has passed. **Upcoming** (blue) covers today through 21 days from today, inclusive. **Completed** (green) includes tasks due later than that and finished one-time tasks. Logging work records an actual completion in the task's history. Use the area filters to see tasks in each group or find archived tasks.
 
 ## Colors & paint
 
 Open **Colors & paint** under Home Properties. The Rooms tab opens first. Add a room with a name, optional floor, area (sq ft) and ceiling height (ft). Switch to Paints to add a reusable paint with nickname, brand, color name, code, finish and notes. Add up to ten JPG or PNG photos per paint, up to 5 MB each, either while creating the paint or directly on its card. Select a photo to view it at full size.
 
-On a room card, choose **Map colors** and select a surface and paint for each row. Add multiple rows for the same surface (for example, accent walls), with optional labels. Save mappings to the room. A change to a paint's details appears in all rooms using it. Delete a room to remove its mappings without deleting the paint; remove a paint's mappings before deleting that paint. Existing legacy Paint records under Records are kept separately.
+On a room card, choose **Map colors** and select a surface and paint for each row. Add multiple rows for the same surface (for example, accent walls), with optional labels. Save mappings to the room. A change to a paint's details appears in all rooms using it. Delete a room to remove its mappings without deleting the paint; remove a paint's mappings before deleting that paint.
 
 ## Utilities
 
 Open **Utilities** under Home Properties, then select Electricity, Gas or Water. Upload a text-based PDF (up to 5 MB, 20 pages) from SaskPower, SaskEnergy or City of Saskatoon. Apache PDFBox and local Java parsers read the bill; no AI or internet connection is used. Review the extracted dates, usage and relevant current-period charges before saving. If extraction fails, enter the values manually and optionally retain the PDF. Duplicate files and identical billing periods for the same utility and home are rejected.
 
-Electricity shows usage in kWh and period cost including electrical charges, surcharges and taxes, not previous balances. Gas shows usage in cubic metres only (equalized payment installments are ignored). Water shows usage in cubic metres (original cubic feet retained) and grouped costs for water plus water service charge, sewer plus sewer service charge, and infrastructure. Stormwater, recycling and waste charges are excluded. Select the year based on each period's end date; unrecorded periods are not plotted. Bill history allows editing, deleting and downloading the original PDF. Legacy utility records in Records remain separate.
+Electricity shows usage in kWh and period cost including electrical charges, surcharges and taxes, not previous balances. Gas shows usage in cubic metres only (equalized payment installments are ignored). Water shows usage in cubic metres (original cubic feet retained) and grouped costs for water plus water service charge, sewer plus sewer service charge, and infrastructure. Stormwater, recycling and waste charges are excluded. Select the year based on each period's end date; unrecorded periods are not plotted. Bill history allows editing, deleting and downloading the original PDF.
 
 ## Plan and log work
 
@@ -53,11 +55,11 @@ Use **Log work** to enter a completion date, cost in CAD, time in minutes, perso
 
 ## Appliances and records
 
-Create an appliance and select **+ Task** on its card. Use the model, serial number, warranty date and notes for future service calls. Retiring a device leaves its jobs intact for review.
+The **Appliances** tab groups devices by area. Search or filter by area to narrow the list. Create an appliance and select **+ Task** on its card. Use the model, serial number, warranty date and notes for future service calls. Retiring a device leaves its jobs intact for review.
 
 The calendar download contains a snapshot of the next date for each active job, with an alarm. Calendar clients handle imported reminders differently. The file does not update automatically, and repeated imports may produce duplicates.
 
-In Records, use **Documents** for receipts and warranties, **Utilities** to compare monthly totals and **Paint** for room finishes. Enter one bill per record using a consistent billing date. Filter by supplier or utility to narrow the chart. The chart totals bills by their recorded month. Archive superseded records. Files from logged work also appear under Documents.
+Open **Documents** under Home Properties to add receipts and warranties, search current records, or find archived ones. Files from logged work appear under **Files from service history**.
 
 ## Privacy and recovery
 

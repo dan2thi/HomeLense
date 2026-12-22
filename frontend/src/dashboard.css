@@ -289,15 +289,12 @@ textarea:focus-visible {
 }
 #inside nav {
   gap: 4px;
+  margin-left: auto;
 }
-#inside .back,
-#home {
+#inside .back {
   color: var(--green);
   background: #edf9f7;
   border: 0;
-}
-#home {
-  max-width: 155px;
 }
 #inside .bar button {
   font-size: 13px;

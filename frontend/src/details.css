@@ -52,9 +52,10 @@ form.area-title { flex-wrap: wrap; }
 .tone-6 { background: #edf0f5; color: #54687e; }
 .hd-pill { display: inline-block; padding: 4px 9px; border-radius: 24px; font-size: 12px;
   font-weight: 650; background: #def6f1; color: #08635d; white-space: nowrap; }
-.hd-red, .hd-pill.is-late { color: #b72836; }
-.hd-pill.is-late { background: #ffeaeb; }
-.hd-pill.is-done { background: #def8ec; color: #057354; }
+.hd-red, .hd-pill.is-late, .hd-pill.task-overdue { color: #b72836; }
+.hd-pill.is-late, .hd-pill.task-overdue { background: #ffeaeb; }
+.hd-pill.task-upcoming { background: #e3f1ff; color: #125898; }
+.hd-pill.is-done, .hd-pill.task-completed { background: #def8ec; color: #057354; }
 .hd-properties, .hd-areas, .hd-summary, .hd-standalone, .hd-linked {
   display: grid; gap: 15px;
 }

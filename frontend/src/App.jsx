@@ -21,7 +21,8 @@ function profileLabel() {
   }
 }
 
-const tabs = ['Overview', 'Plan', 'Appliances', 'Records']
+const tabs = ['Overview', 'Plan', 'Appliances']
+const overviewPages = ['Task', 'Paint', 'Utilities', 'Records']
 
 export default function App() {
   const [homes, setHomes] = useState(null)
@@ -36,7 +37,8 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const [draft] = useState(newHouse)
   const data = homes?.find((h) => h.home.id === houseId)
-  const inside = tabs.includes(page) || page === 'Task' || page === 'Paint' || page === 'Utilities'
+  const overviewChild = overviewPages.includes(page)
+  const inside = tabs.includes(page) || overviewChild
   const setup = page === 'Add' || page === 'Edit'
   useEffect(() => {
     loadHomes()
@@ -148,7 +150,7 @@ export default function App() {
               <nav>
                 {tabs.map((tab) => (
                   <button
-                    className={page === tab || ((page === 'Task' || page === 'Paint' || page === 'Utilities') && tab === 'Overview') ? 'active' : ''}
+                    className={page === tab || (overviewChild && tab === 'Overview') ? 'active' : ''}
                     key={tab}
                     onClick={() => go(tab)}
                   >
@@ -156,7 +158,6 @@ export default function App() {
                   </button>
                 ))}
               </nav>
-              {page !== 'Overview' && <button id="home" onClick={() => go('Edit')}>Edit home</button>}
             </div>
           </header>
         )}
@@ -190,7 +191,7 @@ export default function App() {
             <UtilityPage key={houseId} data={data} go={go} submit={submit}
               busy={busy} error={error} clearError={() => setError('')} />
           ) : inside && data ? (
-            <Workspace key={houseId} data={data} page={page} edit={edit} />
+            <Workspace key={houseId} data={data} page={page} edit={edit} go={go} />
           ) : (
             <Dashboard
               homes={homes}

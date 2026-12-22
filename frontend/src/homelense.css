@@ -2,6 +2,9 @@
 * {
   box-sizing: border-box;
 }
+html {
+  scrollbar-gutter: stable;
+}
 body {
   margin: 0;
   background: #f6f6f0;
@@ -215,6 +218,23 @@ strong {
   display: grid;
   gap: 16px;
   grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+}
+.appliance-areas {
+  align-items: start;
+}
+.appliance-area {
+  display: grid;
+  gap: 12px;
+}
+.appliance-area > h2 {
+  margin: 0;
+}
+.appliance-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
 }
 .badge {
   font-size: 12px;

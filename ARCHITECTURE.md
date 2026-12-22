@@ -117,19 +117,7 @@ Paths below are relative to `api/`. Always send explicit `houseId` for scoped re
 
 The [Flyway migrations](backend/src/main/resources/db/migration) define the database. V1 establishes the home, maintenance and record tables. V2 removes the former equipment field. V3 adds area names, V4 seasonal scheduling, V5 multiple service attachments, V6 rooms and paint, and V7 utility bills. Hibernate validates the result at startup. Flyway clean is disabled. Large columns use `${largeText}` and `${largeBinary}` placeholders mapped to CLOB/BLOB on H2 and LONGTEXT/LONGBLOB on MariaDB.
 
-```text
-house
-  house_attributes (home_id), home_area_names (house_id)   JPA maps
-  appliance <--- chore.appliance_id                         optional
-  chore <--- service_entry.task_id                          one row per task and done date
-    service_entry.appliance_id -> appliance                 optional historical link
-    service_entry -> receipt                                legacy zero or one
-                  -> service_attachment                     zero or many
-  home_record -> record_file                                zero or one
-  paint_room -> room_color -> paint                         ordered many-to-many via surface rows
-  paint -> paint_photo                                      zero or many
-  utility_bill -> utility_bill_file                         zero or one
-```
+The [database ER diagram](DATABASE-ERD.md) shows each table's keys, foreign keys, and relationship cardinality.
 
 `PerHouse` supplies the scalar `houseId` for direct child entities. Parent IDs on files and mapping rows establish indirect ownership. Foreign keys alone do not enforce that two referenced objects belong to the same house. Services must check both sides of every link.
 
@@ -143,7 +131,7 @@ V1 inserts a placeholder home. `HomeServiceImpl.add` can reuse ID 1 only while i
 
 `main.jsx` mounts `App` into `#root`. The selected `page`, `houseId`, `area`, `taskId` and `editor` live in React state. There is no URL router or persisted navigation. A hard reload returns to the dashboard. The left rail opens Home, Notifications or a Profile dialog. `homelense.display` in browser local storage holds only a display label. Notifications are computed in the browser from loaded tasks.
 
-The in-home tabs are Overview, Plan, Appliances and Records. Overview renders `HomeDetails` and optionally `AreaDetails`. Task, Paint and Utilities are child pages under Overview. `Workspace` renders the other three tabs. The Home Properties Documents tile is a placeholder. The working document list is under Records. There are no standalone Tasks or History navigation tabs.
+The in-home tabs are Overview, Plan and Appliances. Overview renders `HomeDetails` and optionally `AreaDetails`. Task, Paint, Utilities and Home records are child pages under Overview. The Documents tile under Home Properties opens Home records. `Workspace` renders Plan, Appliances and Home records.
 
 `HomeForm` handles Add and Edit. Creation needs address and year built. Name defaults to the address, zone defaults to `America/Regina`. `property.js` supplies settings and applicability rules. `HomeForm.visible` removes hidden answers from the submitted attribute map. Supplying a map replaces the previous map, so adding a field requires checking both hydration and submission. Home details never generate a task list. Manage opens editing and the permanent-delete confirmation.
 
@@ -179,7 +167,7 @@ Use ISO date-only strings and `LocalDate`. Client helpers use UTC calendar arith
 
 ### Records and Colors & paint
 
-`HomeRecord.kind` is one of `Documents`, `Utilities` or `Paint`. The kind cannot change on edit. Records can be archived and searched. Active Documents also shows matching service entries with files. The older Utilities list totals records by recorded month. Its rows and legacy Paint records are independent of the dedicated Home Properties features. They do not feed the bill charts or room mappings.
+`HomeRecord.kind` is one of `Documents`, `Utilities` or `Paint`. The kind cannot change on edit. Home records shows current or archived documents and, in the current view, matching service entries with files. Legacy Utilities and Paint rows remain stored and available through the records API. The dedicated Utilities and Colors & paint pages use their own tables.
 
 `PaintPage` starts on Rooms. Paint rooms are independent of maintenance areas. A paint can be reused across rooms and surfaces. Mapping a room validates every paint against the home and replaces all mappings in submitted order, up to 100 rows. Repeated surfaces and optional labels support accent colors. An empty array clears the mapping. Removing a room deletes its mappings. A paint in use cannot be deleted until unmapped.
 

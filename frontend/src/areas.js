@@ -1,3 +1,5 @@
+import { addDays } from './calendar.js'
+
 export const defaults = [
   'Exterior', 'Lawn', 'Interior', 'HVAC & Climate', 'Plumbing', 'Electrical',
   'Safety', 'Appliances', 'Structural', 'Laundry room', 'Pest Control',
@@ -41,7 +43,6 @@ export const completed = t => t.archived && t.unitName === 'once' && !!t.lastDon
 export const visibleTask = t => !t.archived || completed(t)
 export function status(t, today) {
   if (completed(t)) return 'Completed'
-  if (t.archived) return 'Archived'
   if (t.due < today) return 'Overdue'
-  return 'Upcoming'
+  return t.due <= addDays(today, 21) ? 'Upcoming' : 'Completed'
 }

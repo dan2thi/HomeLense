@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { fmt, money, repeat } from './calendar'
-import { recordTypes } from './Editor'
+import { groupAreas } from './areas'
+import Icon from './Icon'
 import Plan from './Plan'
 
 function TaskRow({ task: t, data, edit, appliance }) {
@@ -100,10 +101,8 @@ function Device({ item: a, data, edit }) {
   const jobs = data.tasks.filter((t) => t.applianceId === a.id && !t.archived)
   const last = data.entries.find((e) => e.applianceId === a.id)
   return (
-    <article className="tile">
-      <div className="eyebrow">
-        {a.area} {a.retired && '· Retired'}
-      </div>
+    <article className="appliance-card">
+      {a.retired && <div className="eyebrow">Retired</div>}
       <h3>{a.name}</h3>
       <p>
         Model · {a.model || '–'}
@@ -130,28 +129,9 @@ function Device({ item: a, data, edit }) {
   )
 }
 
-function Bills({ items }) {
-  const totals = new Map()
-  for (const item of items) {
-    const month = item.recorded.slice(0, 7)
-    totals.set(month, (totals.get(month) || 0) + (item.amount || 0))
-  }
-  const peak = Math.max(1, ...totals.values())
-  return (
-    <div className="tile sub">
-      <h3>Monthly bills · CAD</h3>
-      {[...totals].slice(0, 12).map(([month, total]) => (
-        <div className="trend" key={month}>
-          <span>{fmt(month + '-01', { month: 'short', year: 'numeric' })}</span>
-          <meter min={0} max={peak} value={total} />
-          <b>{money(total)}</b>
-        </div>
-      ))}
-    </div>
-  )
-}
+const documentKind = 'Documents'
 
-function Records({ kind, setKind, data, edit, historyRow }) {
+function Records({ data, edit, historyRow }) {
   const [query, setQuery] = useState('')
   const [archived, setArchived] = useState(false)
   const match = (r) =>
@@ -159,18 +139,10 @@ function Records({ kind, setKind, data, edit, historyRow }) {
       .join(' ')
       .toLowerCase()
       .includes(query.toLowerCase().trim())
-  const items = data.records.filter((r) => r.kind === kind && archived === r.archived && match(r))
-  const linked =
-    kind === 'Documents' && !archived ? data.entries.filter((e) => (e.fileName || e.attachments?.length) && match(e)) : []
+  const items = data.records.filter((r) => r.kind === documentKind && archived === r.archived && match(r))
+  const linked = archived ? [] : data.entries.filter((e) => (e.fileName || e.attachments?.length) && match(e))
   return (
     <>
-      <div className="actions sub">
-        {Object.keys(recordTypes).map((k) => (
-          <button key={k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>
-            {k}
-          </button>
-        ))}
-      </div>
       <div className="controls">
         <input
           type="search"
@@ -188,7 +160,6 @@ function Records({ kind, setKind, data, edit, historyRow }) {
           <option>Archived</option>
         </select>
       </div>
-      {kind === 'Utilities' && items.length > 0 && <Bills items={items} />}
       <div className="box">
         {items.map((r) => (
           <div className="row" key={r.id}>
@@ -208,10 +179,10 @@ function Records({ kind, setKind, data, edit, historyRow }) {
               )}
             </div>
             <b>{r.amount == null ? '' : money(r.amount)}</b>
-            <button onClick={() => edit('record', r, kind)}>Edit</button>
+            <button onClick={() => edit('record', r, documentKind)}>Edit</button>
           </div>
         ))}
-        {!items.length && <p className="empty">No matching {kind.toLowerCase()}.</p>}
+        {!items.length && <p className="empty">No matching documents.</p>}
       </div>
       {linked.length > 0 && (
         <>
@@ -226,12 +197,15 @@ function Records({ kind, setKind, data, edit, historyRow }) {
 function ApplianceList({ data, edit }) {
   const [query, setQuery] = useState('')
   const [area, setArea] = useState('')
-  const areas = [...new Set(data.appliances.map(a => a.area))].sort()
-  const devices = data.appliances.filter(a =>
-    (!area || a.area === area) &&
+  const areas = groupAreas(data).filter(group => group.devices.length)
+    .sort((a, b) => a.name.localeCompare(b.name))
+  const search = query.trim().toLowerCase()
+  const match = ({ device: a }) =>
     [a.name, a.area, a.model, a.serial, a.notes]
-      .join(' ').toLowerCase().includes(query.trim().toLowerCase())
-  )
+      .join(' ').toLowerCase().includes(search)
+  const groups = areas.filter(group => !area || group.name === area)
+    .map(group => ({ ...group, devices: group.devices.filter(match) }))
+    .filter(group => group.devices.length)
   return (
     <>
       <div className="controls">
@@ -239,12 +213,17 @@ function ApplianceList({ data, edit }) {
           value={query} onChange={e => setQuery(e.target.value)} />
         <select aria-label="Area" value={area} onChange={e => setArea(e.target.value)}>
           <option value="">All areas</option>
-          {areas.map(a => <option key={a}>{a}</option>)}
+          {areas.map(group => <option key={group.name}>{group.name}</option>)}
         </select>
       </div>
-      <div className="cards">
-        {devices.length ? devices.map(a => (
-          <Device item={a} key={a.id} data={data} edit={edit} />
+      <div className="cards appliance-areas">
+        {groups.length ? groups.map(group => (
+          <section className="tile appliance-area" key={group.name}>
+            <h2 className="eyebrow">{group.name}</h2>
+            {group.devices.map(({ device }) => (
+              <Device item={device} key={device.id} data={data} edit={edit} />
+            ))}
+          </section>
         )) : <p className="empty">No matching appliances.</p>}
       </div>
     </>
@@ -256,8 +235,7 @@ const titles = {
   Appliances: 'Appliances',
   Records: 'Home records',
 }
-export default function Workspace({ data, page, edit }) {
-  const [kind, setKind] = useState('Documents')
+export default function Workspace({ data, page, edit, go }) {
   const [month, setMonth] = useState(data.today.slice(0, 7))
   const appliance = (id) => data.appliances.find((a) => a.id === id)?.name
   const taskRow = (t) => (
@@ -267,9 +245,15 @@ export default function Workspace({ data, page, edit }) {
     <HistoryRow key={e.id} entry={e} data={data} edit={edit} appliance={appliance} />
   )
   const props = { data, edit, historyRow, taskRow }
-  const addType = page === 'Appliances' ? 'appliance' : page === 'Records' ? 'record' : 'task'
+  const records = page === 'Records'
+  const addType = page === 'Appliances' ? 'appliance' : records ? 'record' : 'task'
   return (
     <>
+      {records && (
+        <button className="plain hd-back" onClick={() => go('Overview')}>
+          <Icon name="back" size={16} />{data.home.name}
+        </button>
+      )}
       <div className="line">
         <div>
           <div className="eyebrow">
@@ -277,15 +261,15 @@ export default function Workspace({ data, page, edit }) {
           </div>
           <h1>{titles[page]}</h1>
         </div>
-        <button className="primary" onClick={() => edit(addType, {}, kind)}>
+        <button className="primary" onClick={() => edit(addType, {}, records ? documentKind : undefined)}>
           + Add {addType}
         </button>
       </div>
       <section id="content">
         {page === 'Plan' ? (
           <Plan {...props} month={month} setMonth={setMonth} />
-        ) : page === 'Records' ? (
-          <Records {...props} key={kind} kind={kind} setKind={setKind} />
+        ) : records ? (
+          <Records {...props} />
         ) : (
           <ApplianceList key={page} data={data} edit={edit} />
         )}

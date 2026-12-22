@@ -4,9 +4,9 @@ import { defaults, groupAreas, status, visibleTask } from './areas'
 import Icon from './Icon'
 
 const properties = [
-  ['Colors & paint', "Map each room’s colors"],
-  ['Utilities', 'Track energy, water and gas'],
-  ['Documents', 'Deeds, warranties and receipts'],
+  ['Colors & paint', "Map each room’s colors", 'Paint'],
+  ['Utilities', 'Track energy, water and gas', 'Utilities'],
+  ['Documents', 'Deeds, warranties and receipts', 'Records'],
 ]
 const symbols = [
   'M3 11 12 3l9 8M5 10v11h14V10M10 21v-7h4v7',
@@ -127,10 +127,10 @@ export default function HomeDetails({data, area, go, edit, busy, rename, openTas
     {search && <Search areas={areas} edit={edit} open={open}/>}
     <Summary data={data} areas={areas} edit={edit}/>
     <h2>Home Properties</h2>
-    <div className="hd-properties">{properties.map(([name,desc],i) =>
-      i < 2 ? <button key={name} className="hd-row hd-card hd-property-link" onClick={() => go(i === 0 ? 'Paint' : 'Utilities')}>
+    <div className="hd-properties">{properties.map(([name,desc,target],i) =>
+      <button key={name} className="hd-row hd-card hd-property-link" onClick={() => go(target)}>
         <TileIcon index={11+i}/><div className="hd-grow"><strong>{name}</strong><small>{desc}</small></div><span aria-hidden="true">›</span>
-      </button> : <div key={name} className="hd-row hd-card"><TileIcon index={11+i}/><div><strong>{name}</strong><small>{desc}</small></div></div>)}</div>
+      </button>)}</div>
     <h2>Areas</h2>
     <div className="hd-areas">{areas.map(a => <AreaCard key={a.name} area={a} today={data.today} open={() => open(a.name)}/>)}</div>
   </div>
@@ -144,9 +144,7 @@ function Job({task:t, today, edit, area, openTask}) {
         <strong>{t.title}</strong>
         <small>{!t.archived && 'Due ' + fmt(t.due) + ' · '}{last(t.lastDone)}</small>
       </button>
-      <span className={'hd-pill ' + (state === 'Overdue' ? 'is-late' : state === 'Completed' ? 'is-done' : '')}>
-        {!t.archived && t.due === today ? 'Today' : state}
-      </span>
+      <span className={'hd-pill task-' + state.toLowerCase()}>{state}</span>
     </div>
     <div className="hd-row hd-job-foot">
       <small>{[t.approach, t.estimate != null && t.estimate + ' min'].filter(Boolean).join(' · ')}</small>
@@ -194,7 +192,8 @@ function AreaTitle({area, areas, busy, rename}) {
 function AreaDetails({area, data, edit, back, busy, rename, areas, openTask}) {
   const [filter,setFilter] = useState('All')
   const tasks = area.tasks.filter(visibleTask)
-  const matches = (t, tab) => tab === 'All' ? visibleTask(t) : status(t,data.today) === tab
+  const matches = (t, tab) => tab === 'Archived' ? !visibleTask(t)
+    : visibleTask(t) && (tab === 'All' || status(t,data.today) === tab)
   const show = t => matches(t,filter)
   const standalone = area.standalone.filter(show)
   const devices = area.devices.filter(g => g.tasks.some(show) || (filter === 'All' && !g.device.retired))
@@ -213,7 +212,7 @@ function AreaDetails({area, data, edit, back, busy, rename, areas, openTask}) {
       </div>
     </div>
     <div className="hd-actions hd-filters" role="group" aria-label="Filter tasks">
-      {['All','Overdue','Upcoming','Completed', ...(area.tasks.some(t => status(t,data.today) === 'Archived') ? ['Archived'] : [])].map(tab =>
+      {['All','Overdue','Upcoming','Completed', ...(tasks.length < area.tasks.length ? ['Archived'] : [])].map(tab =>
         <button key={tab} aria-pressed={filter === tab} onClick={() => setFilter(tab)}>
           {tab} <span>{area.tasks.filter(t => matches(t,tab)).length}</span>
         </button>)}
