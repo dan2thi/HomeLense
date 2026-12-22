@@ -1,0 +1,25 @@
+name: HomeLense
+version: "0.5.0"
+slug: homelense
+description: Household maintenance planner, appliance register and service journal.
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:home-clock-outline
+panel_title: HomeLense
+options:
+  DB_HOST: core-mariadb
+  DB_PORT: 3306
+  DB_NAME: homelense
+  DB_USER: homelense
+  DB_PASSWORD: null
+schema:
+  DB_HOST: str
+  DB_PORT: port
+  DB_NAME: str
+  DB_USER: str
+  DB_PASSWORD: password

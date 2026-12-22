@@ -1,0 +1,355 @@
+import { useEffect, useRef, useState } from 'react'
+import DatePicker from './DatePicker'
+import AttachmentPicker from './AttachmentPicker'
+import { areaNames } from './areas'
+import { addDays, fmt, repeat, inSeason, monthLabels, rollForward } from './calendar'
+
+export function Dialog({ title, children, close, busy, error, onSave, submitText, destructive }) {
+  const modal = useRef(null)
+  useEffect(() => {
+    modal.current.showModal()
+  }, [])
+  return (
+    <dialog
+      ref={modal}
+      id="modal"
+      onCancel={(event) => {
+        event.preventDefault()
+        if (!busy) close()
+      }}
+    >
+      <form
+        id="form"
+        onSubmit={(event) => {
+          event.preventDefault()
+          onSave(new FormData(event.currentTarget))
+        }}
+      >
+        <div className="line">
+          <h2>{title}</h2>
+          <button type="button" className="plain" disabled={busy} onClick={close}>
+            Close
+          </button>
+        </div>
+        {children}
+        <div role="alert" className="error">
+          {error}
+        </div>
+        <div className="actions space">
+          <button disabled={busy} className={destructive ? "delete-confirm" : "primary"}>
+            {submitText}
+          </button>
+          <button type="button" disabled={busy} onClick={close}>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )
+}
+
+function Field({ name, label, value, type = 'text', wide = false, ...props }) {
+  return (
+    <label className={wide ? 'wide' : ''}>
+      {label}
+      <input
+        name={name}
+        defaultValue={value ?? ''}
+        type={type}
+        maxLength={type === 'text' ? 120 : undefined}
+        {...props}
+      />
+    </label>
+  )
+}
+function Select({ name, label, value, options, wide, onChange }) {
+  return (
+    <label className={wide ? 'wide' : ''}>
+      {label}
+      <select name={name} defaultValue={value || ''} onChange={onChange}>
+        {options.map((opt) => {
+          const [key, text] = Array.isArray(opt) ? opt : [opt, opt]
+          return (
+            <option key={key} value={key}>
+              {text}
+            </option>
+          )
+        })}
+      </select>
+    </label>
+  )
+}
+function Notes({ item }) {
+  return (
+    <label className="wide">
+      Notes
+      <textarea name="notes" maxLength={1500} defaultValue={item.notes || ''} />
+    </label>
+  )
+}
+function Flag({ item, name, label }) {
+  return item.id ? (
+    <label className="wide">
+      <input name={name} type="checkbox" defaultChecked={item[name]} />
+      {label}
+    </label>
+  ) : null
+}
+function FileField() {
+  return (
+    <label className="wide">
+      Attachment · PDF, JPG or PNG up to 5 MB
+      <input type="file" name="file" accept="application/pdf,image/png,image/jpeg" />
+    </label>
+  )
+}
+function Cost(props) {
+  return <Field type="number" min={0} step={0.01} max={99999999} {...props} />
+}
+
+function AreaField({ area, data, linked }) {
+  return (
+    <>
+      <Field key={linked?.id ?? 'manual'} name="area" label="Area" list="area-options"
+        value={linked?.area ?? area} readOnly={!!linked} required placeholder="Select or type an area" />
+      <datalist id="area-options">
+        {areaNames(data).map(name => <option key={name} value={name} />)}
+      </datalist>
+    </>
+  )
+}
+
+function SeasonWindow({ mask, change, due }) {
+  const adjusted = rollForward(due, mask)
+  return (
+    <fieldset className="wide season-window">
+      <legend>Seasonal window (months)</legend>
+      <p>Choose when this task can be done. Leave all months unselected for year-round work.</p>
+      <input type="hidden" name="seasonMask" value={mask} />
+      <div>
+        {monthLabels.map((label, i) => (
+          <button type="button" key={label} aria-pressed={!!(mask & (1 << i))}
+            onClick={() => change(mask ^ (1 << i))}>{label}</button>
+        ))}
+      </div>
+      <small aria-live="polite">
+        {adjusted !== due ? 'Next due moves to ' + fmt(adjusted) + '.' :
+          mask !== 0 && mask !== 4095 ? 'Off-season dates move to the next selected month.' : ''}
+      </small>
+    </fieldset>
+  )
+}
+
+export function TaskFields({ item: t, data }) {
+  const [mask, setMask] = useState(t.seasonMask ?? 0)
+  const [due, setDue] = useState(t.due || data.today)
+  const [deviceId, setDeviceId] = useState(t.applianceId)
+  const linked = data.appliances.find(a => a.id === deviceId)
+  return (
+    <>
+      <div className="grid">
+        <Field name="title" label="Task" value={t.title} wide required />
+        <AreaField data={data} area={t.area} linked={linked} />
+        <DatePicker today={data.today} name="due" label="Next due" value={due} onChange={setDue} required />
+        <Select
+          name="applianceId"
+          label="Appliance"
+          wide
+          options={[['', 'None'], ...data.appliances.filter(a => !a.retired || a.id === t.applianceId)
+            .map(a => [a.id, a.name + ' (' + a.area + ')'])]}
+          onChange={e => setDeviceId(Number(e.target.value))}
+          value={t.applianceId}
+        />
+        <Field
+          name="intervalCount"
+          type="number"
+          min={1}
+          max={3650}
+          label="Repeat every"
+          value={t.intervalCount || 1}
+          required
+        />
+        <Select
+          name="unitName"
+          label="Unit"
+          options={['days', 'weeks', 'months', 'years', 'once']}
+          value={t.unitName || 'months'}
+        />
+        <SeasonWindow mask={mask} change={setMask} due={due} />
+        <Select
+          name="timing"
+          label="Calculate next date"
+          wide
+          options={[
+            ['floating', 'From completion date'],
+            ['fixed', 'From scheduled date'],
+          ]}
+          value={t.timing}
+        />
+        <Select
+          name="approach"
+          label="Who will do it?"
+          wide
+          options={['Undecided', 'DIY', 'Professional']}
+          value={t.approach}
+        />
+        <Cost name="budget" label="Budget (CAD)" value={t.budget} />
+        <Field
+          name="estimate"
+          type="number"
+          min={0}
+          max={525600}
+          label="Estimated minutes"
+          value={t.estimate}
+        />
+        <Notes item={t} />
+        <Flag name="archived" item={t} label="Archive task and keep its history" />
+      </div>
+      <p className="space">Choose “once” for a single job. Last done · {fmt(t.lastDone)}</p>
+    </>
+  )
+}
+function ApplianceFields({ item, data }) {
+  return (
+    <div className="grid">
+      <Field name="name" label="Appliance" value={item.name} required />
+      <AreaField data={data} area={item.area} />
+      <Field name="model" label="Model" value={item.model} />
+      <Field name="serial" label="Serial number" value={item.serial} />
+      <DatePicker today={data.today} name="purchased" label="Purchased" value={item.purchased} />
+      <DatePicker today={data.today} name="warranty" label="Warranty ends" value={item.warranty} />
+      <Notes item={item} />
+      <Flag name="retired" item={item} label="Retired (review linked tasks separately)" />
+    </div>
+  )
+}
+function LogFields({ item: t, data, files, setFiles, busy }) {
+  return (
+    <>
+      <h3>{t.title}</h3>
+      <p className="note">{t.notes}</p>
+      <p className="hint">
+        Due {fmt(t.due)} · {repeat(t)} · Last done {fmt(t.lastDone)}
+      </p>
+      <div className="grid">
+        <DatePicker today={data.today} name="done" label="Completed" seasonMask={t.seasonMask}
+          value={inSeason(data.today, t.seasonMask) ? data.today : ''}
+          required
+          max={data.today}
+          min={t.lastDone ? addDays(t.lastDone, 1) : '1900-01-01'}
+        />
+        <Cost name="cost" label="Cost (CAD)" />
+        <Field name="minutes" label="Time spent (minutes)" type="number" min={0} max={525600} />
+        <Field name="who" label="Completed by" />
+        <Notes item={{}} />
+        <AttachmentPicker items={files} setItems={setFiles} busy={busy}/>
+      </div>
+    </>
+  )
+}
+
+export const recordTypes = {
+  Documents: ['Document name', 'Category', 'Issuer'],
+  Utilities: ['Bill description', 'Utility', 'Provider'],
+  Paint: ['Room and surface', 'Colour, code and finish', 'Brand'],
+}
+function RecordFields({ item: r, data, kind }) {
+  const [title, category, provider] = recordTypes[kind]
+  return (
+    <div className="grid">
+      <Field name="title" label={title} value={r.title} wide required />
+      {kind === 'Utilities' ? (
+        <Select
+          name="category"
+          label={category}
+          value={r.category}
+          options={['Electricity', 'Water', 'Gas', 'Waste', 'Other']}
+        />
+      ) : (
+        <Field name="category" label={category} value={r.category} />
+      )}
+      <Field name="provider" label={provider} value={r.provider} />
+      <DatePicker today={data.today} name="recorded" label="Date" value={r.recorded || data.today} required />
+      {kind === 'Utilities' && (
+        <>
+          <Cost name="amount" label="Amount (CAD)" value={r.amount} />
+          <Field
+            name="usageValue"
+            type="number"
+            min={0}
+            step={0.0001}
+            label="Consumption"
+            value={r.usageValue}
+          />
+          <Field name="unit" label="Unit (kWh, m³ or GJ)" value={r.unit} maxLength={32} />
+        </>
+      )}
+      <Notes item={r} />
+      {r.fileName ? (
+        <a href={'api/record/' + r.id + '/file?houseId=' + data.home.id} download>
+          Download current file
+        </a>
+      ) : (
+        <FileField />
+      )}
+      <Flag name="archived" item={r} label="Archive record" />
+    </div>
+  )
+}
+
+function Undo() {
+  return (
+    <p>
+      This removes the latest service entry and its attachments, restores the previous due date and
+      reactivates the task.
+    </p>
+  )
+}
+const editors = {
+  task: [TaskFields, 'task', 'Save task'],
+  appliance: [ApplianceFields, 'appliance', 'Save appliance'],
+  complete: [LogFields, 'Log work', 'Save completion'],
+  undo: [Undo, 'Undo completion?', 'Undo completion'],
+  record: [RecordFields, 'record', 'Save record'],
+}
+export function taskPayload(fd, item) {
+  const payload = { ...Object.fromEntries(fd), id: item.id }
+  for (const key of ['budget', 'estimate', 'intervalCount', 'applianceId', 'seasonMask'])
+    payload[key] = payload[key] === '' ? null : Number(payload[key])
+  payload.due = rollForward(payload.due, payload.seasonMask)
+  payload.archived = fd.has('archived')
+  return payload
+}
+
+export function Editor({ type, item, kind, data, submit, ...dialog }) {
+  const [Fields, label, submitText] = editors[type]
+  const [dateError, setDateError] = useState('')
+  const [files, setFiles] = useState([])
+  const title = ['complete', 'undo'].includes(type) ? label : (item.id ? 'Edit ' : 'Add ') + label
+  function onSave(fd) {
+    if (type === 'complete') {
+      if (!fd.get('done')) return setDateError('Select a completion date in an active month.')
+      setDateError('')
+      for (const { file } of files) fd.append('attachments', file, file.name)
+      return submit('complete/' + item.id, fd)
+    }
+    if (type === 'undo') return submit('undo/' + item.id, {})
+    if (type === 'record') {
+      fd.set('kind', kind)
+      fd.set('archived', String(fd.has('archived')))
+      if (item.id) fd.set('id', item.id)
+      return submit('record', fd)
+    }
+    if (type === 'task') return submit(type, taskPayload(fd, item))
+    const payload = { ...Object.fromEntries(fd), id: item.id }
+    payload.purchased ||= null
+    payload.warranty ||= null
+    payload.retired = fd.has('retired')
+    return submit(type, payload)
+  }
+  return (
+    <Dialog {...dialog} error={dateError || dialog.error} title={title} submitText={submitText} onSave={onSave}>
+      <Fields item={item} kind={kind} data={data} files={files} setFiles={setFiles} busy={dialog.busy} />
+    </Dialog>
+  )
+}

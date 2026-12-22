@@ -1,0 +1,39 @@
+.hd-property-link { text-align: left; width: 100%; font: inherit; }
+.hd-property-link:hover { border-color: #a3dcd5; }
+.paint-tabs { display:flex; gap:8px; margin:0 0 18px; }
+.paint-tabs button { border:0; color:var(--muted); background:transparent; border-radius:10px; }
+.paint-tabs button[aria-pressed=true] { background:#e4f3ef; color:var(--green); }
+.paint-list { display:grid; gap:16px; }
+.paint-card, .paint-editor { padding:24px; }
+.paint-card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+.paint-card-head p { margin:2px 0; }
+.paint-card-actions { display:flex; gap:5px; flex-shrink:0; }
+.paint-icon { display:grid; place-items:center; padding:8px; border:0; background:transparent; color:var(--muted); }
+.paint-danger { color:#b72836; }
+.paint-danger:hover { background:#ffeaeb; color:#b72836; }
+.paint-surface-list { margin:8px 0 14px; }
+.paint-surface-list > div { display:flex; justify-content:space-between; gap:14px; border-bottom:1px solid var(--line); padding:7px 0; font-size:14px; }
+.paint-surface-list > div > span:first-child { color:var(--muted); }
+.paint-surface-list > div > span:last-child { text-align:right; }
+.paint-empty-maps { margin:10px 0 12px; }
+.paint-map-button { display:inline-flex; align-items:center; gap:7px; border-radius:24px; color:var(--green); }
+.paint-editor h3 { margin-bottom:15px; }
+.paint-editor p { margin:0 0 10px; }
+.paint-editor fieldset { min-width:0; padding:0; border:0; margin:0; }
+.paint-editor fieldset.attachment-picker { border:1px solid var(--line); padding:12px; }
+.paint-editor .grid { gap:14px; }
+.paint-map { display:grid; gap:9px; }
+.paint-map-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) auto; align-items:center; gap:8px; }
+.paint-map-row input, .paint-map-row select { margin:0; min-width:0; }
+.paint-link { color:var(--green); display:flex; gap:5px; justify-self:start; align-items:center; }
+.paint-gallery { margin-top:12px; }
+.paint-gallery > small { margin-top:8px; }
+.paint-gallery a.attachment-preview { display:block; }
+.paint-notes { margin:8px 0; }
+.paint-no-catalog { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+@media(max-width:650px) {
+  .paint-card, .paint-editor { padding:16px; }
+  .paint-map-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; }
+  .paint-map-row input { grid-column:1/3; grid-row:2; }
+  .paint-map-row .paint-icon { grid-column:3; grid-row:1/3; }
+}

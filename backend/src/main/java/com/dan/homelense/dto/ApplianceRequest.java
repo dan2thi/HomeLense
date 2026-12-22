@@ -1,0 +1,6 @@
+package com.dan.homelense.dto;
+
+import java.time.LocalDate;
+
+public record ApplianceRequest(Long id, String name, String area, String model, String serial,
+                               LocalDate purchased, LocalDate warranty, String notes, Boolean retired) {}

@@ -1,0 +1,92 @@
+const icons = {
+  edit: <><path d="m15 5 4 4M4 16 16 4l4 4-12 12H4z"/></>,
+  trash: <><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></>,
+  palette: <><path d="M12 3a9 9 0 1 0 0 18c3 0 1-4 4-4h2a3 3 0 0 0 3-3v-2a9 9 0 0 0-9-9zM7 12h.1M9 7h.1m5-1h.1M18 10h.1"/></>,
+  home: (
+    <>
+      <path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9M16 5V3h3v5" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0M12 1v2" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="7" r="5" />
+      <path d="M3 21q0-7 9-7t9 7z" />
+    </>
+  ),
+  plus: (
+    <>
+      <path d="M5 12h14M12 5v14" />
+    </>
+  ),
+  add: (
+    <>
+      <path d="M2 11 12 2l10 9M5 9v11h7m3-2h8m-4-4v8" />
+    </>
+  ),
+  late: (
+    <>
+      <circle cx="12" cy="12" r="10" stroke="none" fill="currentColor" />
+      <path stroke="#fff" d="M12 7v6m0 3v.1" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 6v6l4 2" />
+    </>
+  ),
+  houses: (
+    <>
+      <path fill="currentColor" stroke="none" d="M1 11 9 4l8 7v10h-6v-7H7v7H1zm11-8h11v18h-4V10z" />
+      <path d="M17 6h2.5m0 3h.3m0 3h.3" stroke="white" />
+    </>
+  ),
+  care: (
+    <>
+      <path d="M3 5 12 1l9 4v7q0 7-9 11-9-4-9-11z" stroke="none" fill="currentColor" />
+      <path d="m7 12 3 3 7-7" stroke="white" />
+    </>
+  ),
+  image: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <circle cx="15" cy="9" r="2" />
+      <path d="m4 17 5-6 8 9m-2-3 3-3 3 3" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10" cy="10" r="7" />
+      <path d="m15 15 6 6" />
+    </>
+  ),
+  back: (
+    <>
+      <path d="m15 5-7 7 7 7" />
+    </>
+  ),
+}
+export default function Icon({ name, size = 19 }) {
+  return (
+    <span data-icon={name}>
+      <svg
+        width={size}
+        height={size}
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth={1.7}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {icons[name]}
+      </svg>
+    </span>
+  )
+}

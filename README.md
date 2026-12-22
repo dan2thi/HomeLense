@@ -1,0 +1,87 @@
+# HomeLense 0.5.0
+
+HomeLense keeps a maintenance plan, appliance register, service history and documents for multiple homes. [DOCS.md](DOCS.md) covers daily use.
+
+## Project layout
+
+- `frontend/` contains React, Vite, CSS and the REST client in `src/api.js`. The UI uses relative URLs so Home Assistant can host it under an Ingress prefix.
+- `backend/` contains the Java 21 Spring Boot application, Flyway migrations and existing Java tests. Maven copies the built React app from `frontend/dist` into the executable JAR.
+- `config.yaml` and `Dockerfile` package the application for Home Assistant. The final container runs Java only.
+
+## Build from the repository root
+
+Use a Java 21 or newer JDK, Maven 3.9+ and Node.js 24 with npm.
+
+```powershell
+npm --prefix frontend ci
+npm --prefix frontend run build
+mvn -f backend/pom.xml clean package
+```
+
+The output is `backend/target/homelense.jar`. Rebuild the UI before packaging if frontend files change. The existing Java tests use in-memory H2. Building the backend alone without a frontend build produces an API-only JAR.
+
+## Run locally with persistent H2
+
+Reload Maven in IntelliJ IDEA, select **HomeLense Dev** and click Run or Debug.
+Open [HomeLense](http://127.0.0.1:8099/). Build the frontend first using the steps above.
+To run the packaged app from the repository root, use:
+
+```powershell
+java -jar backend/target/homelense.jar --spring.profiles.active=dev
+```
+
+Both commands use `data/homelense-dev.mv.db` relative to the working directory.
+The IntelliJ configuration uses the repository root. Run only one instance at a time.
+The old `homelense-db.mv.db` file remains separate.
+
+## Run against MariaDB
+
+Create an empty database named `homelense` and a dedicated login with schema and data privileges on that database only. Supply `DB_PASSWORD` through your local environment or IDE run configuration. Keep credentials out of source control. These examples assume PowerShell.
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = 'mariadb'
+$env:DB_HOST = '127.0.0.1'
+$env:DB_PORT = '3306'
+$env:DB_NAME = 'homelense'
+$env:DB_USER = 'homelense'
+java -jar backend/target/homelense.jar
+```
+
+Open [HomeLense](http://127.0.0.1:8099/). The standalone app accepts loopback connections. It has no separate login. Keep it on loopback outside Home Assistant.
+
+For frontend development, run `npm --prefix frontend run dev` in another terminal. Vite proxies requests under `/api` to the backend at `127.0.0.1:8099`. The backend can also run from the IDE or with `mvn -f backend/pom.xml spring-boot:run`.
+
+## Database profiles
+
+| Spring profile | Purpose | Data lifetime |
+| --- | --- | --- |
+| `mariadb` | Default and Home Assistant | Persistent MariaDB database |
+| `dev` | Local development | Persistent H2 file under `data/` |
+| `h2` | Test classpath only, in MariaDB compatibility mode | In memory for the current JVM |
+
+Run the existing tests with `mvn -f backend/pom.xml test`. For an interactive test session, use `mvn -f backend/pom.xml spring-boot:test-run "-Dspring-boot.run.profiles=h2"`. The JAR includes the H2 driver and the dev profile. The in-memory h2 profile is test-only.
+
+Flyway creates the schema from `backend/src/main/resources/db/migration/V1__create_home_schema.sql`. The initial migration reserves an unconfigured house for the existing single-home API. The dashboard stays empty until you save the first home. No data is imported from an H2 database. Hibernate validates the schema at startup. For future changes, add a new numbered migration and leave previously applied files unchanged.
+
+## Backend conventions
+
+The base package is `com.dan.homelense`. Controllers translate HTTP requests and delegate to service interfaces. The transactional implementations in `service.impl` use Spring Data JPA repositories. The four service areas are homes, appliances, tasks and records. Request types are in `dto`. JPA entities are in `entity`.
+
+- `HouseAccess` checks the home revision and takes a write lock for changes. Use it before modifying records belonging to a home.
+- `TaskWriter` validates and saves manually created or edited tasks.
+- `ServiceEntry.forTask` creates a snapshot before a task advances. Undo uses the original dates from this snapshot.
+- `GET api/homes` returns the configured homes and their data. Existing edits send `houseId` and `rev`. The client reloads data following a successful write. The Ingress filter requires the `X-HomeLense: 1` header on writes.
+
+## Home Assistant
+
+1. In the MariaDB app, add the `homelense` database, a dedicated user and rights for that database. Keep any existing Home Assistant databases, logins and grants intact.
+2. Place the project under the local apps share in a folder named `homelense`. The Dockerfile, config.yaml, frontend and backend must all be in that folder. The build downloads the Java and Node dependencies.
+3. Refresh the app store and install HomeLense. In the app configuration, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`. The suggested internal hostname is `core-mariadb`. Verify it against the MariaDB app's network information.
+4. Start MariaDB first, then HomeLense. Check the log for the Flyway migration and a successful startup. Open the UI through Ingress. Add a home, restart the app and confirm that its records persist.
+5. Back up the MariaDB database as well as the HomeLense configuration. The app has no H2 fallback.
+
+The container reads Home Assistant options from `/data/options.json` and uses the MariaDB profile. Its internal HTTP port is 8099. There is no host port mapping. The Docker build and a live Home Assistant installation still need verification.
+
+## Before publishing
+
+Commit the source, Maven project, npm lockfile, Docker and Home Assistant configuration, and documentation. The ignore files exclude generated builds, dependency folders, local databases and credentials. Review staged files for private data before publishing.

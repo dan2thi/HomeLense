@@ -1,0 +1,71 @@
+# Start with your home
+
+Choose **Add home** or **Add your first home**. In **The basics**, enter the address and year built. The address doubles as the home name unless you enter a nickname. The time zone defaults to America/Regina.
+
+* **Cover photo** accepts JPEG, PNG or WebP up to 15 MB. HomeLense crops the centre to 800 × 500 and stores a JPEG with the home. Use **Change photo** or **Remove** to update it.
+* **Property type** changes which questions appear. Townhouses skip lawn, mulch and irrigation. Condos and apartments also skip the pool, crawl space and exterior sections. Hidden details are excluded when you save.
+* **Lawn** and **Mulch** store service details for reference.
+* Choose **Save home**, then open the home to add maintenance tasks. Editing home details leaves existing tasks and history unchanged.
+
+To permanently remove a home and all its data, open **Manage**, choose **Delete home** below Notes and confirm **Delete permanently**.
+
+## Your dashboard
+
+The greeting follows the device clock. The dashboard counts overdue tasks, jobs due today through the next seven days, and saved homes. Average care takes the mean of the individual care scores of homes with at least one active task. A dash indicates that no score is available.
+
+Use **Profile** to set a local name and **Notifications** to see the upcoming and overdue work for every home. The latter is an in-app list. Use **All homes** to switch properties or create another one.
+
+## Home overview and areas
+
+Open a home card to see its details, care score and tasks due within seven days or overdue. Use **Manage** to edit the home and **Search** to find an area, appliance or task. **Colors & paint** opens the room and paint catalog. **Utilities** opens the utility tracker. Documents is a preview.
+
+Select an area to see appliances with their tasks, followed by standalone tasks. Use **Add appliance** to register a device. Choose **Add task** on a device to link the new task to it, or use the button at the top and leave **Appliance** set to **None** for a standalone task. You can also type a custom area when adding an appliance or standalone task. Moving an appliance moves its linked tasks with it.
+
+Select a task card in an area to open its dedicated page. Edit its details and save changes, or use **Log maintenance** above the task-specific history. The history lists the newest completion first. Use **Log work** on an area card to record a completion directly. **Completed** shows finished one-time tasks. Recurring tasks return to the schedule with their next due date. Each task keeps its individual completions. Archived tasks can be found using the **Archived** filter in their area.
+
+## Colors & paint
+
+Open **Colors & paint** under Home Properties. The Rooms tab opens first. Add a room with a name, optional floor, area (sq ft) and ceiling height (ft). Switch to Paints to add a reusable paint with nickname, brand, color name, code, finish and notes. Add up to ten JPG or PNG photos per paint, up to 5 MB each, either while creating the paint or directly on its card. Select a photo to view it at full size.
+
+On a room card, choose **Map colors** and select a surface and paint for each row. Add multiple rows for the same surface (for example, accent walls), with optional labels. Save mappings to the room. A change to a paint's details appears in all rooms using it. Delete a room to remove its mappings without deleting the paint; remove a paint's mappings before deleting that paint. Existing legacy Paint records under Records are kept separately.
+
+## Utilities
+
+Open **Utilities** under Home Properties, then select Electricity, Gas or Water. Upload a text-based PDF (up to 5 MB, 20 pages) from SaskPower, SaskEnergy or City of Saskatoon. Apache PDFBox and local Java parsers read the bill; no AI or internet connection is used. Review the extracted dates, usage and relevant current-period charges before saving. If extraction fails, enter the values manually and optionally retain the PDF. Duplicate files and identical billing periods for the same utility and home are rejected.
+
+Electricity shows usage in kWh and period cost including electrical charges, surcharges and taxes, not previous balances. Gas shows usage in cubic metres only (equalized payment installments are ignored). Water shows usage in cubic metres (original cubic feet retained) and grouped costs for water plus water service charge, sewer plus sewer service charge, and infrastructure. Stormwater, recycling and waste charges are excluded. Select the year based on each period's end date; unrecorded periods are not plotted. Bill history allows editing, deleting and downloading the original PDF. Legacy utility records in Records remain separate.
+
+## Plan and log work
+
+In **Add task** or **Edit task**, select the months when work can be done under **Seasonal window**. Leave every month unselected for year-round work. HomeLense calculates the repeat date first, then moves an off-season date to the next selected month, keeping the day when possible. For monthly work from June through August scheduled from completion, logging August 15 makes the next due date June 15 of the following year. You can only log work dated within the selected months.
+
+The first three dashboard measures reflect today. “On track” is the percentage of active tasks that are not overdue. It is a scheduling measure and makes no assessment of your property's condition or market value. The completed count follows the month you select.
+
+Select a month, or use Previous and Next to change years. Projected dates are estimates. The calendar assumes you complete overdue jobs today and future jobs on time. A projected item becomes actionable after the current occurrence is logged. Open the task title to change its actual schedule.
+
+* **From completion date** suits filter changes. Completing a three-month task on 10 January makes it due on 10 April.
+* **From scheduled date** keeps seasonal work on its schedule. A yearly job due on 15 September and completed on 1 October is due the following 15 September. Missed cycles are skipped.
+* **Once** archives a job after it is completed.
+
+Use **Log work** to enter a completion date, cost in CAD, time in minutes, person or contractor, notes and optional attachments. Use Add to select up to ten PDF, JPEG or PNG files of up to 5 MB each. Remove any unwanted files before saving. Log only one completion per task per day and enter dates in chronological order.
+
+**Undo** removes the latest completion and its attachments and restores the previous due date. Check the task after undoing if you edited it in the meantime.
+
+## Appliances and records
+
+Create an appliance and select **+ Task** on its card. Use the model, serial number, warranty date and notes for future service calls. Retiring a device leaves its jobs intact for review.
+
+The calendar download contains a snapshot of the next date for each active job, with an alarm. Calendar clients handle imported reminders differently. The file does not update automatically, and repeated imports may produce duplicates.
+
+In Records, use **Documents** for receipts and warranties, **Utilities** to compare monthly totals and **Paint** for room finishes. Enter one bill per record using a consistent billing date. Filter by supplier or utility to narrow the chart. The chart totals bills by their recorded month. Archive superseded records. Files from logged work also appear under Documents.
+
+## Privacy and recovery
+
+Everyone with access to the app shares the same dashboard and can change its records. The MariaDB database and stored files are not separately encrypted by HomeLense. Avoid storing passwords or sensitive identification. Keep backups private.
+
+HomeLense stores homes, tasks, receipts and documents in its MariaDB database. Include the MariaDB app and HomeLense configuration in backups. Verify that the database is included before relying on a backup. Calendar exports do not contain all records or attachments.
+
+If a save conflicts with another session, refresh and re-enter the change. If HomeLense is absent from the app store, verify the folder depth and check the Supervisor logs. If the screen fails to load, check the app log, wait for startup and reopen it through Home Assistant.
+
+Each home has its own records. All people who can open the app can access all homes. It has no live HomeSturdy connection, automated utility import, native Home Assistant calendar entities, live sensor triggers, background push or email reminders, or public report links.
+

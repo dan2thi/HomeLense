@@ -1,0 +1,195 @@
+package com.dan.homelense.service.impl;
+
+import com.dan.homelense.service.HomeService;
+import com.dan.homelense.dto.*;
+import com.dan.homelense.entity.*;
+import com.dan.homelense.repository.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.ZoneId;
+import java.util.Base64;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import static com.dan.homelense.service.impl.Rules.*;
+
+@Service
+@Transactional
+public class HomeServiceImpl implements HomeService {
+    private static final List<String> DEFAULT_AREAS = List.of(
+            "Exterior", "Lawn", "Interior", "HVAC & Climate", "Plumbing", "Electrical",
+            "Safety", "Appliances", "Structural", "Laundry room", "Pest Control");
+    private final HouseRepository houses;
+    private final HouseAccess access;
+    private final ChoreRepository tasks;
+    private final ApplianceRepository appliances;
+    private final ServiceEntryRepository entries;
+    private final HomeRecordRepository records;
+    private final ServiceAttachmentRepository attachments;
+    private final PaintRoomRepository rooms;
+    private final PaintRepository paints;
+    private final RoomColorRepository colors;
+    private final PaintPhotoRepository photos;
+    private final UtilityBillRepository utilityBills;
+
+    public HomeServiceImpl(HouseRepository houses,
+            HouseAccess access,
+            ChoreRepository tasks,
+            ApplianceRepository appliances,
+            ServiceEntryRepository entries,
+            HomeRecordRepository records,
+            ServiceAttachmentRepository attachments, PaintRoomRepository rooms, PaintRepository paints,
+            RoomColorRepository colors, PaintPhotoRepository photos, UtilityBillRepository utilityBills) {
+        this.houses = houses;
+        this.access = access;
+        this.tasks = tasks;
+        this.appliances = appliances;
+        this.entries = entries;
+        this.records = records;
+        this.attachments = attachments;
+        this.rooms = rooms;
+        this.paints = paints;
+        this.colors = colors;
+        this.photos = photos;
+        this.utilityBills = utilityBills;
+    }
+
+    @Override
+    public HomeSnapshot state(long houseId) {
+        return snapshot(houses.findForReadById(houseId).orElseThrow(Rules::missing));
+    }
+
+    @Override
+    public List<HomeSnapshot> homes() {
+        return houses.findByConfiguredTrueOrderById().stream().map(this::snapshot).toList();
+    }
+
+    @Override
+    public long add(Profile profile) {
+        check(profile.address() != null && !profile.address().isBlank() && profile.yearBuilt() != null,
+                "Enter the address and year built.");
+        House house = houses.findForUpdateById(1L)
+                .filter(existing -> !existing.configured)
+                .orElseGet(() -> houses.save(new House()));
+        configure(house, profile);
+        return house.id;
+    }
+
+    @Override
+    public void update(long houseId, long revision, Profile profile) {
+        configure(access.change(houseId, revision), profile);
+    }
+
+    @Override
+    public void renameArea(long houseId, long revision, AreaRename request) {
+        String current = name(request.currentName());
+        String replacement = name(request.newName());
+        House house = access.change(houseId, revision);
+        if (!house.configured) throw Rules.missing();
+        var devices = appliances.findByHouseIdOrderByName(houseId);
+        var jobs = tasks.findByHouseIdOrderByDueAscTitleAsc(houseId);
+        var names = new java.util.TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+        String original = null;
+        for (String key : DEFAULT_AREAS) {
+            String display = house.areaNames.getOrDefault(key, key);
+            names.add(display);
+            if (current.equalsIgnoreCase(display)) original = key;
+        }
+        devices.forEach(device -> names.add(device.area));
+        jobs.stream().filter(job -> job.applianceId == null).forEach(job -> names.add(job.area));
+        if (!names.remove(current)) throw Rules.missing();
+        check(!names.contains(replacement), "This home already has an area with that name.");
+
+        // Keep the built-in slot and icon even when this area has no tasks or devices.
+        if (original != null) {
+            if (original.equals(replacement)) house.areaNames.remove(original);
+            else house.areaNames.put(original, replacement);
+        }
+        var deviceAreas = new java.util.HashMap<Long, String>();
+        for (Appliance device : devices) {
+            if (current.equalsIgnoreCase(device.area)) device.area = replacement;
+            deviceAreas.put(device.id, device.area);
+        }
+        for (Chore job : jobs) {
+            if (job.applianceId != null) job.area = deviceAreas.getOrDefault(job.applianceId, job.area);
+            else if (current.equalsIgnoreCase(job.area)) job.area = replacement;
+        }
+        for (ServiceEntry entry : entries.findByHouseIdOrderByDoneDescIdDesc(houseId)) {
+            if (current.equalsIgnoreCase(entry.area)) entry.area = replacement;
+        }
+    }
+
+    @Override
+    public void delete(long houseId, long revision) {
+        House house = access.change(houseId, revision);
+        if (!house.configured) throw Rules.missing();
+        // Receipts and record files cascade from their parent rows.
+        entries.deleteForHouse(houseId);
+        records.deleteForHouse(houseId);
+        tasks.deleteForHouse(houseId);
+        appliances.deleteForHouse(houseId);
+        rooms.deleteForHouse(houseId);
+        paints.deleteForHouse(houseId);
+        utilityBills.deleteForHouse(houseId);
+        houses.delete(house);
+    }
+
+    private HomeSnapshot snapshot(House house) {
+        var history = entries.findByHouseIdOrderByDoneDescIdDesc(house.id);
+        var byEntry = attachments.findMetadataForHouse(house.id).stream()
+                .collect(java.util.stream.Collectors.groupingBy(ServiceAttachmentInfo::entryId));
+        history.forEach(entry -> entry.attachments = byEntry.getOrDefault(entry.id, List.of()));
+        var roomList = rooms.findByHouseIdOrderById(house.id);
+        var roomColors = colors.findForHouse(house.id).stream()
+                .collect(java.util.stream.Collectors.groupingBy(row -> row.roomId));
+        roomList.forEach(room -> room.colors = roomColors.getOrDefault(room.id, List.of()));
+        var paintList = paints.findByHouseIdOrderById(house.id);
+        var paintPhotos = photos.findMetadataForHouse(house.id).stream()
+                .collect(java.util.stream.Collectors.groupingBy(PaintPhotoInfo::paintId));
+        paintList.forEach(paint -> paint.photos = paintPhotos.getOrDefault(paint.id, List.of()));
+        return new HomeSnapshot(house, today(house),
+                tasks.findByHouseIdOrderByDueAscTitleAsc(house.id),
+                appliances.findByHouseIdOrderByName(house.id),
+                records.findByHouseIdOrderByRecordedDescIdDesc(house.id),
+                history, roomList, paintList, utilityBills.findByHouseIdOrderByPeriodEndDescIdDesc(house.id));
+    }
+
+    private static String validateCover(String value) {
+        if (value.isBlank()) return null;
+        String prefix = "data:image/jpeg;base64,";
+        check(value.startsWith(prefix) && value.length() <= 900000, "Choose a smaller JPEG cover.");
+        try {
+            byte[] raw = Base64.getDecoder().decode(value.substring(prefix.length()));
+            check(raw.length > 10 && raw[0] == (byte) 255 && raw[1] == (byte) 216 && raw[2] == (byte) 255
+                    && raw[raw.length - 2] == (byte) 255 && raw[raw.length - 1] == (byte) 217,
+                    "Invalid cover photo.");
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid cover photo.");
+        }
+        return value;
+    }
+
+    private void configure(House house, Profile profile) {
+        house.address = field(profile.address(), 200, false);
+        house.propertyType = field(profile.propertyType(), 70, false);
+        house.yearBuilt = profile.yearBuilt();
+        check(house.yearBuilt == null || (house.yearBuilt >= 1000 && house.yearBuilt <= 2500),
+                "Check the year built.");
+        house.name = profile.name() == null || profile.name().isBlank()
+                ? name(house.address.substring(0, Math.min(120, house.address.length()))) : name(profile.name());
+        if (profile.attributes() != null) {
+            check(profile.attributes().size() <= 75, "Too many home fields.");
+            house.attributes.clear();
+            profile.attributes().forEach((key, value) -> {
+                check(key.matches("[a-zA-Z][a-zA-Z0-9]{0,47}"), "Invalid home field.");
+                house.attributes.put(key, field(value, 300, false));
+            });
+        }
+        if (profile.coverPhoto() != null) house.coverPhoto = validateCover(profile.coverPhoto());
+        check(profile.zone() != null && ZoneId.getAvailableZoneIds().contains(profile.zone()), "Unknown time zone.");
+        house.zone = profile.zone();
+        house.details = notes(profile.details());
+        house.configured = true;
+    }
+}

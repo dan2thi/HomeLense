@@ -1,0 +1,29 @@
+# Build products
+**/target/
+**/node_modules/
+**/dist/
+**/coverage/
+*.jar
+*.log
+*.zip
+
+# Local data and credentials
+*.db
+*.mv.db
+*.trace.db
+.env
+.env.*
+!.env.example
+options.json
+application-local.*
+/data/
+
+# Editors
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db

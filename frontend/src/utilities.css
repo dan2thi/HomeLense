@@ -1,0 +1,33 @@
+.utility-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; }
+.utility-tabs { margin:0; }
+.utility-year { display:flex; align-items:center; gap:8px; white-space:nowrap; flex-shrink:0; }
+.utility-year select { margin:0; width:112px; min-width:90px; }
+.utility-summary { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; }
+.utility-summary .hd-card { flex:1 1 170px; }
+.utility-summary strong { font-size:23px; margin-top:5px; color:var(--ink); }
+.utility-chart-list { display:grid; gap:16px; }
+.utility-chart { padding:20px; }
+.utility-chart-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.utility-chart-heading h3 { font-size:17px; }
+.utility-chart-scroll,.utility-table-scroll { overflow-x:auto; min-width:0; }
+.utility-chart svg { display:block; min-width:100%; }
+.utility-gridline { stroke:var(--line); stroke-dasharray:3 3; }
+.utility-zero { stroke:var(--muted); stroke-width:1; }
+.utility-axis { font:11px 'Segoe UI',system-ui,sans-serif; fill:var(--muted); }
+.utility-axis-sub { font-size:9px; }
+.utility-legend { display:flex; flex-wrap:wrap; gap:8px 20px; margin:10px 0; }
+.utility-legend span { display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; }
+.utility-legend i { width:10px; height:10px; border-radius:2px; }
+.utility-explanation { margin-top:12px; font-size:12px; }
+.utility-form { padding:20px; margin:0 0 16px; }
+.utility-form h3 { margin-bottom:8px; }
+.utility-form p { margin:5px 0 12px; }
+.utility-form fieldset { border:0; min-width:0; padding:0; margin:16px 0 0; }
+.utility-warning { border:1px solid #ecd49a; background:#fff4d9; color:#72551c; border-radius:10px; padding:10px; }
+.utility-history { padding:0; overflow:hidden; }
+.utility-history table { width:100%; border-collapse:collapse; font-size:13px; white-space:nowrap; }
+.utility-history th { text-align:left; font-weight:650; color:var(--muted); padding:12px; background:#f8f9fb; }
+.utility-history td { padding:12px; border-top:1px solid var(--line); }
+.utility-row-actions { display:flex; gap:3px; }
+.utility-history a { color:var(--green); }
+@media(max-width:650px) { .utility-summary .hd-card { flex-basis:130px; } .utility-chart,.utility-form { padding:14px; } }

@@ -1,0 +1,369 @@
+/* Add and edit a home */
+#main.front.property-page {
+  margin: 0 auto;
+  padding: 28px 0 calc(110px + env(safe-area-inset-bottom));
+}
+.hback,
+.houtline {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 40px;
+  font-size: 14px;
+  line-height: 20px;
+  min-height: 40px;
+  padding: 9px 17px;
+}
+.hback {
+  border: 0;
+  padding: 2px 0;
+  min-height: 26px;
+  background: transparent;
+  color: var(--muted);
+  gap: 4px;
+}
+.hintro {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f5f6f8;
+  padding: 13px 0 18px;
+  margin-bottom: 15px;
+}
+.hintro p {
+  margin-top: 3px;
+}
+.house-form {
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.house-form :is(input, select, textarea, summary, details) {
+  scroll-margin: 125px 0 100px;
+}
+.house-form fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.house-form .hcard {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 24px;
+  border-radius: 20px;
+  min-width: 0;
+}
+.front .hcard h2 {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.12px;
+  line-height: 22px;
+  margin: 0;
+}
+.hcard > * + *,
+.hsub > * + * {
+  margin-top: 16px;
+}
+.hcard > h2 + *,
+.hcard > fieldset + fieldset,
+.hcard > .htoggle + fieldset,
+.hcard > .hgrid + fieldset,
+.hcard > p + fieldset,
+.hsub > fieldset + fieldset {
+  margin-top: 16px;
+}
+.hcard > h2 + p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.hcard > small {
+  margin-top: 7px;
+}
+.hcard .hfield,
+.hcard legend {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  margin: 0;
+  padding: 0;
+}
+.hcard > h2 + .hfield {
+  margin-top: 16px;
+}
+.hcard .hfield input,
+.hcard select,
+.hcard textarea {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  font: 400 14px/20px 'Segoe UI', system-ui, sans-serif;
+  height: 44px;
+  padding: 11px 13px;
+}
+.hcard textarea {
+  height: 96px;
+}
+.house-form ::placeholder {
+  color: #8994a4;
+}
+.hgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.hgrid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hgrid.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.photo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+#coverBox {
+  width: 160px;
+  height: 100px;
+  border-radius: 14px;
+  background: linear-gradient(130deg, #159a8e, #08796e);
+  display: grid;
+  place-items: center;
+  color: white;
+  overflow: hidden;
+}
+#coverBox img,
+.house-tile .has-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.house-tile .symbol.has-cover {
+  width: 96px;
+  height: 60px;
+  overflow: hidden;
+}
+#photoMsg:empty,
+.hfoot .error:empty {
+  display: none;
+}
+.htoggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 26px;
+}
+.htoggle > span {
+  margin: 0;
+}
+.htoggle small {
+  font-weight: 400;
+  margin-top: 3px;
+}
+.htoggle input[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  display: block;
+  width: 44px;
+  height: 26px;
+  border-radius: 26px;
+  padding: 3px;
+  margin: 0;
+  border: 0;
+  background: #e2e5ea;
+  cursor: pointer;
+  transition: background 0.14s;
+}
+.htoggle input:before {
+  display: block;
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #0002;
+  transition: transform 0.14s;
+}
+.htoggle input:checked {
+  background: var(--green);
+}
+.htoggle input:checked:before {
+  transform: translateX(18px);
+}
+.hradio legend + div {
+  display: flex;
+  margin-top: 7px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hradio label {
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  margin: 0;
+}
+.hradio input {
+  position: absolute;
+  opacity: 0;
+  margin: 0;
+  width: 1px;
+  height: 1px;
+  bottom: 50%;
+}
+.hradio span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  border-radius: 50px;
+  border: 1px solid #e5e7eb;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 15px;
+  text-align: center;
+  color: #5a6577;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.hradio span:hover {
+  background: #f5faf9;
+}
+.hradio input:focus-visible + span {
+  outline: 3px solid #68bcb1;
+  outline-offset: 1px;
+}
+.pills input:checked + span {
+  color: white;
+  background: var(--green);
+  border-color: var(--green);
+}
+.segmented legend + div {
+  background: #f2f3f6;
+  border-radius: 13px;
+  padding: 4px;
+  gap: 2px;
+}
+.segmented label {
+  flex: 1;
+}
+.segmented span {
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.segmented input:checked + span {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 1px 4px #16204314;
+}
+.hfoot {
+  position: fixed;
+  bottom: 0;
+  left: var(--rail);
+  right: 0;
+  z-index: 2;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  padding: 13px 24px calc(13px + env(safe-area-inset-bottom));
+}
+.hfoot > div {
+  margin: auto;
+  max-width: 1032px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hfoot .error {
+  margin: 0 auto 0 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.hfoot button {
+  padding: 9px 20px;
+  min-height: 41px;
+  border-radius: 48px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+body:has(.property-page) #notice {
+  bottom: 84px;
+}
+@media (max-width: 1010px) {
+  .hgrid.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  #main.front.property-page {
+    padding-top: 18px;
+  }
+  .house-form .hcard {
+    padding: 18px;
+    border-radius: 16px;
+  }
+  .hintro {
+    margin-bottom: 4px;
+    padding: 10px 0 14px;
+  }
+  .hintro p {
+    font-size: 13px;
+  }
+  .hgrid {
+    gap: 12px;
+  }
+  .hgrid.three {
+    grid-template-columns: 1fr;
+  }
+  .hcard .hfield input,
+  .hcard select,
+  .hcard textarea {
+    font-size: 16px;
+    padding-inline: 10px;
+  }
+  .hradio span {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .segmented label {
+    flex: 1 1 40%;
+  }
+  .segmented label:nth-child(3):last-child {
+    flex-basis: 100%;
+  }
+  .photo-row {
+    gap: 10px;
+  }
+  #coverBox {
+    width: 112px;
+    height: 70px;
+  }
+  .houtline {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .hfoot {
+    padding-inline: 16px;
+  }
+  .hfoot .error {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 390px) {
+  .hgrid,
+  .hgrid.four {
+    grid-template-columns: 1fr;
+  }
+}

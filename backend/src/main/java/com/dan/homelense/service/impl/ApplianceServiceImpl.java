@@ -1,0 +1,48 @@
+package com.dan.homelense.service.impl;
+
+import com.dan.homelense.dto.ApplianceRequest;
+import com.dan.homelense.entity.Appliance;
+import com.dan.homelense.repository.ApplianceRepository;
+import com.dan.homelense.repository.ChoreRepository;
+import com.dan.homelense.service.ApplianceService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import static com.dan.homelense.service.impl.Rules.*;
+
+@Service
+@Transactional
+public class ApplianceServiceImpl implements ApplianceService {
+    private final HouseAccess access;
+    private final ApplianceRepository appliances;
+    private final ChoreRepository tasks;
+
+    public ApplianceServiceImpl(HouseAccess access, ApplianceRepository appliances, ChoreRepository tasks) {
+        this.access = access;
+        this.appliances = appliances;
+        this.tasks = tasks;
+    }
+
+    @Override
+    public void save(long houseId, long revision, ApplianceRequest input) {
+        access.change(houseId, revision);
+        Appliance appliance = input.id() == null ? new Appliance()
+                : appliances.findByIdAndHouseId(input.id(), houseId).orElseThrow(Rules::missing);
+        appliance.houseId = houseId;
+        appliance.name = name(input.name());
+        appliance.area = name(input.area());
+        if (appliance.id != null) {
+            tasks.findByHouseIdAndApplianceId(houseId, appliance.id)
+                    .forEach(task -> task.area = appliance.area);
+        }
+        appliance.model = field(input.model(), 120, false);
+        appliance.serial = field(input.serial(), 120, false);
+        appliance.notes = notes(input.notes());
+        appliance.purchased = input.purchased() == null ? null : valid(input.purchased());
+        appliance.warranty = input.warranty() == null ? null : valid(input.warranty());
+        check(appliance.warranty == null || appliance.purchased == null
+                || !appliance.warranty.isBefore(appliance.purchased), "Check warranty dates.");
+        appliance.retired = Boolean.TRUE.equals(input.retired());
+        appliances.save(appliance);
+    }
+}
