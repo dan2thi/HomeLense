@@ -15,6 +15,8 @@ The greeting follows the device clock. The dashboard counts overdue tasks, jobs 
 
 Use **Profile** to set a local name and **Notifications** to see the upcoming and overdue work for every home. The latter is an in-app list. Use **All homes** to switch properties or create another one.
 
+Use the sun and moon buttons at the bottom of the sidebar to switch between light and dark mode. On narrow screens they appear beside the HomeLense logo. The browser remembers your choice.
+
 ## Home overview and areas
 
 Open a home card to see its details, care score and tasks due within seven days or overdue. Use **Manage** to edit the home and **Search** to find an area, appliance or task. **Colors & paint** opens the room and paint catalog. **Utilities** opens the utility tracker. **Documents** opens Home records and files from service history.

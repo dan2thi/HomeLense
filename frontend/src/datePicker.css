@@ -11,7 +11,7 @@
   text-align: left;
   font-size: 14px;
   font-weight: 400;
-  border: 1px solid #dce4e4;
+  border: 1px solid light-dark(#dce4e4, #48606a);
   border-radius: 11px;
 }
 .date-trigger svg { flex: none; color: var(--green); }
@@ -37,7 +37,7 @@
   font-weight: 550;
 }
 .calendar-pop button:disabled, .date-trigger:disabled { opacity: .35; cursor: not-allowed; }
-.calendar-pop button:enabled:hover { color: #07615b; background: #dff5f1; }
+.calendar-pop button:enabled:hover { color: light-dark(#07615b, #8de2d0); background: var(--accent-soft); }
 .cal-heading button, .cal-nav button { font-size: 22px; min-width: 30px; }
 .cal-heading button { color: var(--muted); }
 .cal-nav { margin: 10px 0 14px; }
@@ -45,8 +45,8 @@
   font-weight: 650;
   font-size: 14px;
   border: 0;
-  background: #ecf7f5;
-  color: #09665f;
+  background: light-dark(#ecf7f5, #294441);
+  color: light-dark(#09665f, #8de2d0);
   width: auto;
   min-width: 0;
   padding: 9px 5px;
@@ -63,13 +63,13 @@
 .cal-grid [aria-current=date] { color: var(--green); box-shadow: inset 0 0 0 1px #15958b; }
 .cal-grid button[aria-pressed=true], .cal-grid button[aria-pressed=true]:hover {
   color: white;
-  background: var(--green);
+  background: var(--action);
 }
 .cal-grid button:focus-visible { outline-offset: 0; outline-width: 2px; }
 .cal-footer { padding-top: 9px; border-top: 1px solid var(--line); margin-top: 13px; }
 .cal-footer button { font-size: 14px; color: var(--green); padding-inline: 12px; }
-.delete-home button { border-radius: 24px; background: white; color: #b32434; border-color: #edbec3; }
-.delete-home button:hover { background: #fff1f2; color: #a11c2a; }
+.delete-home button { border-radius: 24px; background: var(--surface); color: light-dark(#b32434, #ffadb2); border-color: light-dark(#edbec3, #87505a); }
+.delete-home button:hover { background: light-dark(#fff1f2, #4e2a30); color: light-dark(#a11c2a, #ffadb2); }
 .delete-warning { overflow-wrap: anywhere; color: var(--ink); }
 button.delete-confirm { background: #ba2332; color: white; border-color: transparent; }
 button.delete-confirm:hover { background: #981826; color: white; }

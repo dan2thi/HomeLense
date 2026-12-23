@@ -11,12 +11,12 @@ const number = value => Number(value).toLocaleString('en-CA', {maximumFractionDi
 const shortDate = date => fmt(date, {month:'short',day:'numeric'})
 const period = b => shortDate(b.periodStart) + ' – ' + shortDate(b.periodEnd)
 const series = {
-  usage: [{key:'usage', label:'Usage', color:'#087b72', value:chartUsage}],
-  electricity: [{key:'electricityCost',label:'Electricity',color:'#087b72'}],
+  usage: [{key:'usage', label:'Usage', color:'var(--chart-teal)', value:chartUsage}],
+  electricity: [{key:'electricityCost',label:'Electricity',color:'var(--chart-teal)'}],
   water: [
-    {key:'waterCost',label:'Water + service charge',color:'#087b72'},
-    {key:'sewerCost',label:'Sewer + service charge',color:'#5085b2'},
-    {key:'infrastructureCost',label:'Infrastructure',color:'#c39246'},
+    {key:'waterCost',label:'Water + service charge',color:'var(--chart-teal)'},
+    {key:'sewerCost',label:'Sewer + service charge',color:'var(--chart-blue)'},
+    {key:'infrastructureCost',label:'Infrastructure',color:'var(--chart-gold)'},
   ]
 }
 
@@ -49,7 +49,7 @@ function Chart({title, bills, lines, unit, currency=false}) {
           return <g key={bill.id}>
             {values.map((v,j)=><rect key={lines[j].key} x={cx-lines.length*barWidth/2+j*barWidth+2}
               y={Math.min(y(v),y(0))} width={Math.max(1,barWidth-4)} height={Math.abs(y(v)-y(0)) || 1}
-              rx="3" fill={lines[j].color}>
+              rx="3" style={{fill:lines[j].color}}>
               <title>{period(bill)} · {lines[j].label}: {format(v)}</title>
             </rect>)}
             <text className="utility-axis" x={cx} y={bottom+19} textAnchor="middle">{shortDate(bill.periodEnd)}</text>
