@@ -20,7 +20,9 @@ function Preview({ file }) {
   </span>
 }
 
-export default function AttachmentPicker({ items, setItems, busy, photosOnly = false, limit = MAX_ATTACHMENTS }) {
+export default function AttachmentPicker({
+  items, setItems, busy, groupIcon = false, photosOnly = groupIcon, limit = groupIcon ? 1 : MAX_ATTACHMENTS,
+}) {
   const input = useRef(null)
   const sequence = useRef(0)
   const [error, setError] = useState('')
@@ -43,9 +45,9 @@ export default function AttachmentPicker({ items, setItems, busy, photosOnly = f
   }
   return (
     <fieldset className="wide attachment-picker" disabled={busy}>
-      <legend>{photosOnly ? 'Photos' : 'Attachments'}</legend>
-      <input ref={input} type="file" hidden multiple accept={photosOnly ? "image/jpeg,image/png" : "application/pdf,image/jpeg,image/png"}
-        onChange={add} aria-label={photosOnly ? 'Choose photos' : 'Choose attachments'} />
+      <legend>{groupIcon ? 'Group icon' : photosOnly ? 'Photos' : 'Attachments'}</legend>
+      <input ref={input} type="file" hidden multiple={!groupIcon} accept={photosOnly ? "image/jpeg,image/png" : "application/pdf,image/jpeg,image/png"}
+        onChange={add} aria-label={groupIcon ? 'Choose icon' : photosOnly ? 'Choose photos' : 'Choose attachments'} />
       <div className="attachment-tiles">
         {items.map(({ id, file }) => (
           <div className="attachment-tile" key={id} title={file.name}>
@@ -60,11 +62,11 @@ export default function AttachmentPicker({ items, setItems, busy, photosOnly = f
         ))}
         {items.length < limit && (
           <button type="button" className="attachment-add" onClick={() => input.current.click()}>
-            <Icon name="plus" size={22}/><span>Add</span>
+            <Icon name={groupIcon ? 'image' : 'plus'} size={22}/><span>{groupIcon ? 'Choose icon' : 'Add'}</span>
           </button>
         )}
       </div>
-      <small className="attachment-limits">{photosOnly ? 'JPG or PNG' : 'PDF, JPG or PNG'} · up to 5 MB each · {items.length}/{limit}</small>
+      <small className="attachment-limits">{photosOnly ? 'JPG or PNG' : 'PDF, JPG or PNG'} · up to 5 MB{!groupIcon && ` each · ${items.length}/${limit}`}</small>
       {error && <p className="error" role="alert">{error}</p>}
     </fieldset>
   )

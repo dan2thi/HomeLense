@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { addDays, fmt, overview } from './calendar'
-import { defaults, groupAreas, status, visibleTask } from './areas'
+import { defaults, buildGroups, status, visibleTask } from './groups'
 import Icon from './Icon'
 
 const properties = [
@@ -25,7 +25,8 @@ const symbols = [
   'M2 6q0-2 2-2h6l3 3h7q2 0 2 2v10H2ZM2 10h20',
   'M3 3h9l10 10-9 9L3 12ZM8 8h.1',
 ]
-function TileIcon({ name, index = defaults.indexOf(name) }) {
+function TileIcon({ group, index = defaults.indexOf(group?.builtIn) }) {
+  if (group?.iconUrl) return <img className="hd-icon" src={group.iconUrl} alt="" />
   const i = index < 0 ? 14 : index
   return <span className={'hd-icon tone-' + [0,0,1,2,2,3,4,5,6,1,3,1,0,3,1][i]}>
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -39,27 +40,33 @@ const last = date => date ? 'Last done ' + fmt(date) : 'Not logged yet'
 const active = t => !t.archived
 const byDue = (a,b) => a.due.localeCompare(b.due)
 
-function AreaCard({ area, today, open }) {
-  const tasks = area.tasks.filter(active).sort(byDue)
+function GroupCard({ group, today, open, edit }) {
+  const tasks = group.tasks.filter(active).sort(byDue)
   const late = tasks.filter(t => t.due < today).length
-  const latest = area.tasks.map(t => t.lastDone).filter(Boolean).sort().at(-1)
-  const devices = area.devices.filter(g => !g.device.retired).length
-  return <button className="hd-card hd-area" onClick={open}>
-    <span className="hd-row"><TileIcon name={area.icon} /><span>
-      <strong>{area.name}</strong>
-      <small>{count(tasks.length)}{late > 0 && <span className="hd-red"> · {late} overdue</span>}</small>
-    </span></span>
-    <small>{tasks.length ? 'Next due ' + fmt(tasks[0].due) : 'No tasks scheduled'}<br/>
-      {latest ? last(latest) : devices ? devices + (devices === 1 ? ' appliance' : ' appliances') : last()}
-    </small>
-  </button>
+  const latest = group.tasks.map(t => t.lastDone).filter(Boolean).sort().at(-1)
+  const devices = group.devices.filter(g => !g.device.retired).length
+  return <div className="hd-group-tile">
+    <button className="hd-card hd-group" onClick={open}>
+      <span className="hd-row"><TileIcon group={group} /><span>
+        <strong>{group.name}</strong>
+        <small>{count(tasks.length)}{late > 0 && <span className="hd-red"> · {late} overdue</span>}</small>
+      </span></span>
+      <small>{tasks.length ? 'Next due ' + fmt(tasks[0].due) : 'No tasks scheduled'}<br/>
+        {latest ? last(latest) : devices ? devices + (devices === 1 ? ' appliance' : ' appliances') : last()}
+      </small>
+    </button>
+    {!group.builtIn && <button className="group-pencil hd-icon-edit" title="Change group icon"
+      aria-label={'Change icon for ' + group.name} onClick={() => edit('groupIcon', group)}>
+      <Icon name="edit" size={17}/>
+    </button>}
+  </div>
 }
 
-function Summary({ data, areas, edit }) {
+function Summary({ data, groups, edit }) {
   const { home, today } = data
   const { late, soon, care } = overview(data)
-  const pending = areas.flatMap(a => a.tasks.filter(t => active(t) && t.due <= addDays(today, 7))
-    .map(task => ({ task, area: a.name, icon: a.icon }))).sort((a,b) => byDue(a.task,b.task))
+  const pending = groups.flatMap(group => group.tasks.filter(t => active(t) && t.due <= addDays(today, 7))
+    .map(task => ({ task, group }))).sort((a,b) => byDue(a.task,b.task))
   return <div className="hd-summary">
     <section className="hd-card hd-score">
       <div className="hd-cover">{home.coverPhoto ? <img src={home.coverPhoto} alt="" /> : <Icon name="home" size={48}/>}</div>
@@ -77,10 +84,10 @@ function Summary({ data, areas, edit }) {
     <section className="hd-card hd-attention">
       <h2>Needs attention <span className="hd-pill">{pending.length}</span></h2>
       {!pending.length && <p className="hd-empty">No overdue tasks or tasks due in the next 7 days.</p>}
-      <div className="hd-scroll">{pending.map(({task:t, area, icon}) =>
+      <div className="hd-scroll">{pending.map(({task:t, group}) =>
         <button key={t.id} className="hd-row" onClick={() => edit('task',t)}>
-          <TileIcon name={icon}/><span className="hd-grow"><strong>{t.title}</strong>
-          <small>{[area, data.appliances.find(a => a.id === t.applianceId)?.name,last(t.lastDone)].filter(Boolean).join(' · ')}</small></span>
+          <TileIcon group={group}/><span className="hd-grow"><strong>{t.title}</strong>
+          <small>{[group.name, data.appliances.find(a => a.id === t.applianceId)?.name,last(t.lastDone)].filter(Boolean).join(' · ')}</small></span>
           <span className={'hd-pill ' + (t.due < today ? 'is-late' : '')}>{t.due < today ? 'Overdue' : t.due === today ? 'Today' : fmt(t.due)}</span>
           <span aria-hidden="true">›</span>
         </button>)}</div>
@@ -88,35 +95,35 @@ function Summary({ data, areas, edit }) {
   </div>
 }
 
-function Search({ areas, edit, open }) {
+function Search({ groups, edit, open }) {
   const [text,setText] = useState('')
   const q = text.trim().toLowerCase()
-  const matches = areas.flatMap(a => [
-    [a.name,'Area',() => open(a.name)],
+  const matches = groups.flatMap(a => [
+    [a.name,'Group',() => open(a.name)],
     ...a.devices.map(({device:d}) => [d.name,a.name,() => edit('appliance',d)]),
     ...a.tasks.filter(visibleTask).map(t => [t.title,a.name,() => edit('task',t)]),
   ]).filter(([title]) => title.toLowerCase().includes(q))
   return <div className="hd-search hd-card">
-    <input autoFocus type="search" aria-label="Search this home" placeholder="Search areas, appliances and tasks" value={text} onChange={e=>setText(e.target.value)} />
+    <input autoFocus type="search" aria-label="Search this home" placeholder="Search groups, appliances and tasks" value={text} onChange={e=>setText(e.target.value)} />
     {q && <div className="hd-scroll">{matches.length ? matches.map(([label,meta,action],i) =>
       <button key={i} className="hd-row" onClick={action}>{label} <small>{meta}</small></button>) : <p>No matches</p>}</div>}
   </div>
 }
 
-export default function HomeDetails({data, area, go, edit, busy, rename, openTask}) {
+export default function HomeDetails({data, group, go, edit, busy, rename, openTask}) {
   const [search,setSearch] = useState(false)
-  const areas = groupAreas(data)
-  const selected = areas.find(a => a.name === area)
+  const groups = buildGroups(data)
+  const selected = groups.find(a => a.name === group)
   const {home:h} = data
   const a = h.attributes || {}
   const open = name => { setSearch(false); go('Overview',name) }
-  if (selected) return <AreaDetails area={selected} data={data} edit={edit} back={() => go('Overview')}
-    busy={busy} rename={rename} areas={areas} openTask={openTask}/>
+  if (selected) return <GroupDetails group={selected} data={data} edit={edit} back={() => go('Overview')}
+    busy={busy} rename={rename} groups={groups} openTask={openTask}/>
   return <div className="hd">
     <div className="hd-top">
       <div><h1>{h.name}</h1>
         <p>{[h.address !== h.name && h.address, h.propertyType, h.yearBuilt && 'Built ' + h.yearBuilt,
-          a.sizeM2 && a.sizeM2 + ' m²', a.bedrooms && a.bedrooms + ' bed', a.bathrooms && a.bathrooms + ' bath'].filter(Boolean).join(' · ')}</p>
+          a.sizeSqFt && a.sizeSqFt + ' sq ft', a.bedrooms && a.bedrooms + ' bed', a.bathrooms && a.bathrooms + ' bath'].filter(Boolean).join(' · ')}</p>
       </div>
       <div className="hd-actions">
         <button aria-expanded={search} onClick={() => setSearch(!search)}><Icon name="search" size={16}/>Search</button>
@@ -124,22 +131,23 @@ export default function HomeDetails({data, area, go, edit, busy, rename, openTas
         <button className="primary" onClick={() => edit('task')}><Icon name="plus" size={16}/>Add task</button>
       </div>
     </div>
-    {search && <Search areas={areas} edit={edit} open={open}/>}
-    <Summary data={data} areas={areas} edit={edit}/>
+    {search && <Search groups={groups} edit={edit} open={open}/>}
+    <Summary data={data} groups={groups} edit={edit}/>
     <h2>Home Properties</h2>
     <div className="hd-properties">{properties.map(([name,desc,target],i) =>
       <button key={name} className="hd-row hd-card hd-property-link" onClick={() => go(target)}>
         <TileIcon index={11+i}/><div className="hd-grow"><strong>{name}</strong><small>{desc}</small></div><span aria-hidden="true">›</span>
       </button>)}</div>
-    <h2>Areas</h2>
-    <div className="hd-areas">{areas.map(a => <AreaCard key={a.name} area={a} today={data.today} open={() => open(a.name)}/>)}</div>
+    <h2>Groups</h2>
+    <div className="hd-groups">{groups.map(g => <GroupCard key={g.name} group={g} today={data.today}
+      open={() => open(g.name)} edit={edit}/>)}</div>
   </div>
 }
-function Job({task:t, today, edit, area, openTask}) {
+function Job({task:t, today, edit, group, openTask}) {
   const state = status(t,today)
   return <div className="hd-card hd-job">
     <div className="hd-row">
-      <TileIcon name={area}/>
+      <TileIcon group={group}/>
       <button className="hd-grow plain hd-job-open" onClick={() => openTask(t)}>
         <strong>{t.title}</strong>
         <small>{!t.archived && 'Due ' + fmt(t.due) + ' · '}{last(t.lastDone)}</small>
@@ -153,33 +161,30 @@ function Job({task:t, today, edit, area, openTask}) {
   </div>
 }
 
-function AreaTitle({area, areas, busy, rename}) {
+function GroupTitle({group, groups, busy, rename}) {
   const [draft, setDraft] = useState(null)
   if (draft === null) return (
-    <div className="area-title">
-      <h1>{area.name}</h1>
-      <button className="area-pencil" aria-label="Rename area" title="Rename area"
-        onClick={() => setDraft(area.name)}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>
-        </svg>
+    <div className="group-title">
+      <h1>{group.name}</h1>
+      <button className="group-pencil" aria-label="Rename group" title="Rename group"
+        onClick={() => setDraft(group.name)}>
+        <Icon name="edit" size={18}/>
       </button>
     </div>
   )
   const name = draft.trim()
-  const duplicate = areas.some(a => a !== area && a.name.toLowerCase() === name.toLowerCase())
-  const message = !name ? 'Enter an area name.' : duplicate ? 'This home already has an area with that name.' : ''
+  const duplicate = groups.some(a => a !== group && a.name.toLowerCase() === name.toLowerCase())
+  const message = !name ? 'Enter a group name.' : duplicate ? 'This home already has a group with that name.' : ''
   return (
-    <form className="area-title" onSubmit={e => {
+    <form className="group-title" onSubmit={e => {
       e.preventDefault()
       if (busy || message) return
-      if (name === area.name) setDraft(null)
+      if (name === group.name) setDraft(null)
       else rename(name)
     }} onKeyDown={e => {
       if (!busy && e.key === 'Escape') setDraft(null)
     }}>
-      <input autoFocus aria-label="Area name" maxLength={120} value={draft}
+      <input autoFocus aria-label="Group name" maxLength={120} value={draft}
         onFocus={e => e.target.select()} onChange={e => setDraft(e.target.value)}
         aria-invalid={!!message} disabled={busy}/>
       <button className="primary" disabled={busy || !!message}>Save</button>
@@ -189,41 +194,41 @@ function AreaTitle({area, areas, busy, rename}) {
   )
 }
 
-function AreaDetails({area, data, edit, back, busy, rename, areas, openTask}) {
+function GroupDetails({group, data, edit, back, busy, rename, groups, openTask}) {
   const [filter,setFilter] = useState('All')
-  const tasks = area.tasks.filter(visibleTask)
+  const tasks = group.tasks.filter(visibleTask)
   const matches = (t, tab) => tab === 'Archived' ? !visibleTask(t)
     : visibleTask(t) && (tab === 'All' || status(t,data.today) === tab)
   const show = t => matches(t,filter)
-  const standalone = area.standalone.filter(show)
-  const devices = area.devices.filter(g => g.tasks.some(show) || (filter === 'All' && !g.device.retired))
-  const job = t => <Job key={t.id} task={t} area={area.icon} today={data.today} edit={edit} openTask={openTask}/>
-  const add = id => edit('task',{area:area.name,applianceId:id})
+  const standalone = group.standalone.filter(show)
+  const devices = group.devices.filter(g => g.tasks.some(show) || (filter === 'All' && !g.device.retired))
+  const job = t => <Job key={t.id} task={t} group={group} today={data.today} edit={edit} openTask={openTask}/>
+  const add = id => edit('task',{groupName:group.name,applianceId:id})
   return <div className="hd">
     <button className="plain hd-back" onClick={back}><Icon name="back" size={16}/>{data.home.name}</button>
     <div className="hd-top">
-      <div className="area-heading">
-        <AreaTitle key={area.name} area={area} areas={areas} busy={busy} rename={rename}/>
+      <div className="group-heading">
+        <GroupTitle key={group.name} group={group} groups={groups} busy={busy} rename={rename}/>
         <p>{count(tasks.length)}</p>
       </div>
       <div className="hd-actions">
-        <button onClick={() => edit('appliance',{area:area.name})}>+ Add appliance</button>
+        <button onClick={() => edit('appliance',{groupName:group.name})}>+ Add appliance</button>
         <button className="primary" onClick={() => add()}>+ Add task</button>
       </div>
     </div>
     <div className="hd-actions hd-filters" role="group" aria-label="Filter tasks">
-      {['All','Overdue','Upcoming','Completed', ...(tasks.length < area.tasks.length ? ['Archived'] : [])].map(tab =>
+      {['All','Overdue','Upcoming','Completed', ...(tasks.length < group.tasks.length ? ['Archived'] : [])].map(tab =>
         <button key={tab} aria-pressed={filter === tab} onClick={() => setFilter(tab)}>
-          {tab} <span>{area.tasks.filter(t => matches(t,tab)).length}</span>
+          {tab} <span>{group.tasks.filter(t => matches(t,tab)).length}</span>
         </button>)}
     </div>
     <h2>Appliances &amp; devices</h2>
-    {devices.length === 0 && <p className="hd-card hd-empty">{filter === 'All' ? 'No appliances in this area yet.' : 'No matching appliance tasks.'}</p>}
+    {devices.length === 0 && <p className="hd-card hd-empty">{filter === 'All' ? 'No appliances in this group yet.' : 'No matching appliance tasks.'}</p>}
     {devices.map(({device:d,tasks:linked}) => {
       const jobs = linked.filter(show)
-      return <section className="hd-group" key={d.id}>
+      return <section className="hd-device-tasks" key={d.id}>
         <div className="hd-card hd-device">
-          <div className="hd-row"><TileIcon name={area.icon}/>
+          <div className="hd-row"><TileIcon group={group}/>
             <button className="plain hd-grow" onClick={() => edit('appliance',d)}>
               <strong>{d.name}</strong><small>{[d.model, count(jobs.length), d.retired && 'Retired'].filter(Boolean).join(' · ')}</small>
             </button>
@@ -235,6 +240,6 @@ function AreaDetails({area, data, edit, back, busy, rename, areas, openTask}) {
     })}
     <h2>Standalone tasks</h2>
     {standalone.length ? <div className="hd-standalone">{standalone.map(job)}</div>
-      : <p className="hd-card hd-empty">{filter === 'All' ? 'No standalone tasks in this area yet.' : 'No matching standalone tasks.'}</p>}
+      : <p className="hd-card hd-empty">{filter === 'All' ? 'No standalone tasks in this group yet.' : 'No matching standalone tasks.'}</p>}
   </div>
 }

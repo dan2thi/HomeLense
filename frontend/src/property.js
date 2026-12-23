@@ -3,7 +3,7 @@ const propertyTypes = ['House', 'Townhouse', 'Condo', 'Apartment']
 const uncertain = 'Don’t know',
   yesNo = ['Yes', 'No', uncertain]
 const attributes = [
-  'sizeM2',
+  'sizeSqFt',
   'bedrooms',
   'bathrooms',
   'windows',

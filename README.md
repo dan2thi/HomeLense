@@ -1,4 +1,4 @@
-# HomeLense 0.5.0
+# HomeLense
 
 HomeLense keeps a maintenance plan, appliance register, service history and documents for multiple homes. [DOCS.md](DOCS.md) covers daily use.
 

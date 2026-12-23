@@ -13,7 +13,8 @@ public class Chore extends PerHouse {
             "months", ChronoUnit.MONTHS, "years", ChronoUnit.YEARS);
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) public Long id;
-    public String title, area, unitName, timing, approach;
+    public String title, unitName, timing, approach;
+    @Column(nullable = false, length = 120) public String groupName;
     @Column(precision = 12, scale = 2) public BigDecimal budget;
     public Integer estimate;
     public int intervalCount;

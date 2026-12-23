@@ -7,10 +7,6 @@ import com.dan.homelense.service.PaintService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import static com.dan.homelense.service.impl.Rules.*;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import javax.imageio.ImageIO;
-import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
@@ -19,7 +15,6 @@ import java.util.Set;
 @Transactional
 public class PaintServiceImpl implements PaintService {
     private static final int MAX_PHOTOS = 10;
-    private static final int MAX_BYTES = 5 * 1024 * 1024;
     private static final Set<String> FINISHES = Set.of("", "Flat", "Matte", "Eggshell", "Satin", "Semi-gloss", "Gloss", "High-gloss", "Other");
     private final HouseAccess access;
     private final PaintRoomRepository rooms;
@@ -109,11 +104,8 @@ public class PaintServiceImpl implements PaintService {
         check(files.size() + photos.countByPaintId(paintId) <= MAX_PHOTOS, "Choose up to 10 photos per paint.");
         for (var file : files) {
             Upload upload = file.upload();
-            check(upload != null && upload.content() != null && upload.content().length > 0 &&
-                    upload.content().length <= MAX_BYTES, "Choose a non-empty photo up to 5 MB.");
+            Images.validate(upload);
             String mime = upload.mediaType();
-            check("image/jpeg".equals(mime) || "image/png".equals(mime), "Choose JPG or PNG photos.");
-            validatePhoto(upload.content(), mime);
             PaintPhoto photo = new PaintPhoto();
             photo.paintId = paintId;
             String filename = java.util.Objects.toString(file.name(), "").replace('\\', '/');
@@ -124,20 +116,6 @@ public class PaintServiceImpl implements PaintService {
             photo.bytes = upload.content();
             photos.save(photo);
         }
-    }
-    private static void validatePhoto(byte[] bytes, String mime) {
-        try (var stream = new MemoryCacheImageInputStream(new ByteArrayInputStream(bytes))) {
-            var readers = ImageIO.getImageReaders(stream);
-            check(readers.hasNext(), "Invalid photo.");
-            var reader = readers.next();
-            try {
-                reader.setInput(stream);
-                String format = reader.getFormatName();
-                check(("image/png".equals(mime) && "png".equalsIgnoreCase(format)) ||
-                        ("image/jpeg".equals(mime) && "JPEG".equalsIgnoreCase(format)), "Invalid photo format.");
-                check((long) reader.getWidth(0) * reader.getHeight(0) <= 40_000_000L, "Choose a photo below 40 megapixels.");
-            } finally { reader.dispose(); }
-        } catch (IOException e) { check(false, "Invalid photo."); }
     }
     @Override public void deletePhoto(long houseId, long revision, long paintId, long photoId) {
         change(houseId, revision);

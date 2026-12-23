@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { fmt, money, repeat } from './calendar'
-import { groupAreas } from './areas'
+import { buildGroups } from './groups'
 import Icon from './Icon'
 import Plan from './Plan'
 
@@ -21,7 +21,7 @@ function TaskRow({ task: t, data, edit, appliance }) {
         <small>{t.due.slice(0, 4)}</small>
       </div>
       <div className="grow">
-        <small>{[t.area, appliance(t.applianceId)].filter(Boolean).join(' · ')}</small>
+        <small>{[t.groupName, appliance(t.applianceId)].filter(Boolean).join(' · ')}</small>
         <button className="plain" onClick={() => edit('task', t)}>
           {t.title}
         </button>
@@ -63,7 +63,7 @@ export function HistoryRow({ entry: e, data, edit, appliance, taskOnly = false, 
         <small>
           {[
             !taskOnly && fmt(e.done),
-            e.area,
+            e.groupName,
             appliance(e.applianceId),
             e.who,
             e.minutes == null ? '' : e.minutes + ' min',
@@ -116,7 +116,7 @@ function Device({ item: a, data, edit }) {
       <p className="note space">{a.notes}</p>
       <div className="actions">
         <button onClick={() => edit('appliance', a)}>Edit</button>
-        <button onClick={() => edit('task', { area: a.area, applianceId: a.id })}>+ Task</button>
+        <button onClick={() => edit('task', { groupName: a.groupName, applianceId: a.id })}>+ Task</button>
       </div>
       {jobs.map((t) => (
         <div key={t.id}>
@@ -196,14 +196,14 @@ function Records({ data, edit, historyRow }) {
 
 function ApplianceList({ data, edit }) {
   const [query, setQuery] = useState('')
-  const [area, setArea] = useState('')
-  const areas = groupAreas(data).filter(group => group.devices.length)
+  const [filter, setFilter] = useState('')
+  const groups = buildGroups(data).filter(group => group.devices.length)
     .sort((a, b) => a.name.localeCompare(b.name))
   const search = query.trim().toLowerCase()
   const match = ({ device: a }) =>
-    [a.name, a.area, a.model, a.serial, a.notes]
+    [a.name, a.groupName, a.model, a.serial, a.notes]
       .join(' ').toLowerCase().includes(search)
-  const groups = areas.filter(group => !area || group.name === area)
+  const filtered = groups.filter(group => !filter || group.name === filter)
     .map(group => ({ ...group, devices: group.devices.filter(match) }))
     .filter(group => group.devices.length)
   return (
@@ -211,14 +211,14 @@ function ApplianceList({ data, edit }) {
       <div className="controls">
         <input type="search" aria-label="Search appliances" placeholder="Search appliances"
           value={query} onChange={e => setQuery(e.target.value)} />
-        <select aria-label="Area" value={area} onChange={e => setArea(e.target.value)}>
-          <option value="">All areas</option>
-          {areas.map(group => <option key={group.name}>{group.name}</option>)}
+        <select aria-label="Group" value={filter} onChange={e => setFilter(e.target.value)}>
+          <option value="">All groups</option>
+          {groups.map(group => <option key={group.name}>{group.name}</option>)}
         </select>
       </div>
-      <div className="cards appliance-areas">
-        {groups.length ? groups.map(group => (
-          <section className="tile appliance-area" key={group.name}>
+      <div className="cards appliance-groups">
+        {filtered.length ? filtered.map(group => (
+          <section className="tile appliance-group" key={group.name}>
             <h2 className="eyebrow">{group.name}</h2>
             {group.devices.map(({ device }) => (
               <Device item={device} key={device.id} data={data} edit={edit} />

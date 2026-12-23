@@ -26,13 +26,13 @@ class RecordsTest {
     @Test void movingApplianceMovesOnlyLinkedTasks() throws Exception {
         var mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(ingress).build();
         String appliance = """
-                {"name":"Vacuum","area":"Interior"}
+                {"name":"Vacuum","groupName":"Interior"}
                 """;
         mvc.perform(post("/api/appliance?rev=0").header("X-HomeLense","1")
                 .contentType("application/json").content(appliance)).andExpect(status().isOk());
         long id = homes.state(1).appliances().getFirst().id;
         String task = """
-                {"title":"%s","area":"Exterior","applianceId":%s,"due":"2027-02-01",
+                {"title":"%s","groupName":"Exterior","applianceId":%s,"due":"2027-02-01",
                  "intervalCount":1,"unitName":"months","timing":"floating"}
                 """;
         for (int i=1; i<=3; i++) {
@@ -40,15 +40,15 @@ class RecordsTest {
                     .contentType("application/json").content(task.formatted("Job "+i,i==3 ? "null" : id)))
                     .andExpect(status().isOk());
         }
-        mvc.perform(get("/api/state")).andExpect(jsonPath("$.tasks[0].area").value("Interior"))
-                .andExpect(jsonPath("$.tasks[1].area").value("Interior"));
+        mvc.perform(get("/api/state")).andExpect(jsonPath("$.tasks[0].groupName").value("Interior"))
+                .andExpect(jsonPath("$.tasks[1].groupName").value("Interior"));
         mvc.perform(post("/api/appliance?rev="+homes.state(1).home().revision).header("X-HomeLense","1")
                 .contentType("application/json").content("""
-                {"id":%d,"name":"Vacuum","area":"Laundry room"}
+                {"id":%d,"name":"Vacuum","groupName":"Laundry room"}
                 """.formatted(id))).andExpect(status().isOk());
-        mvc.perform(get("/api/state")).andExpect(jsonPath("$.tasks[0].area").value("Laundry room"))
-                .andExpect(jsonPath("$.tasks[1].area").value("Laundry room"))
-                .andExpect(jsonPath("$.tasks[2].area").value("Exterior"));
+        mvc.perform(get("/api/state")).andExpect(jsonPath("$.tasks[0].groupName").value("Laundry room"))
+                .andExpect(jsonPath("$.tasks[1].groupName").value("Laundry room"))
+                .andExpect(jsonPath("$.tasks[2].groupName").value("Exterior"));
     }
     @Test void homeDetailsDoNotCreateTasksOrHistory() throws Exception {
         var mvc=MockMvcBuilders.webAppContextSetup(context).addFilters(ingress).build();

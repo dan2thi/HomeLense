@@ -17,10 +17,10 @@ public class House {
     @Column(name="setting_text", length=300)
     public java.util.Map<String, String> attributes=new java.util.LinkedHashMap<>();
     @ElementCollection(fetch=FetchType.EAGER)
-    @CollectionTable(name="home_area_names", joinColumns=@JoinColumn(name="house_id"))
+    @CollectionTable(name="home_group_names", joinColumns=@JoinColumn(name="house_id"))
     @MapKeyColumn(name="original_name", length=120)
     @Column(name="display_name", length=120)
-    public java.util.Map<String, String> areaNames=new java.util.LinkedHashMap<>();
+    public java.util.Map<String, String> groupNames=new java.util.LinkedHashMap<>();
     @Lob @Column(length = Integer.MAX_VALUE) public String coverPhoto;
     public boolean configured;
     public long changes;

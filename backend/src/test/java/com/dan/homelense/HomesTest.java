@@ -27,7 +27,7 @@ class HomesTest {
         String cover="data:image/jpeg;base64,/9j/4AAQSkZJRgAB/9k=";
         String json="""
         {"address":"123 Sample","yearBuilt":2004,"propertyType":"House","zone":"America/Regina",
-        "attributes":{"pool":"on","poolBy":"Company","poolCompany":"Test","sizeM2":"244.6"},"coverPhoto":"%s"}
+        "attributes":{"pool":"on","poolBy":"Company","poolCompany":"Test","sizeSqFt":"244.6"},"coverPhoto":"%s"}
         """.formatted(cover);
         var result=mvc.perform(post("/api/homes").header("X-HomeLense","1").contentType("application/json").content(json))
             .andExpect(status().isOk()).andReturn();
@@ -44,7 +44,7 @@ class HomesTest {
         em.clear();
         mvc.perform(get("/api/state?houseId="+id)).andExpect(jsonPath("$.home.attributes.poolCompany").doesNotExist())
             .andExpect(jsonPath("$.home.coverPhoto").doesNotExist()).andExpect(jsonPath("$.home.propertyType").value("Condo"))
-            .andExpect(jsonPath("$.home.attributes.sizeM2").value("244.6"));
+            .andExpect(jsonPath("$.home.attributes.sizeSqFt").value("244.6"));
     }
     @Test void requiresAddressYearAndValidCover() throws Exception {
         var mvc=MockMvcBuilders.webAppContextSetup(context).addFilters(ingress).build();
@@ -60,7 +60,7 @@ class HomesTest {
         {"name":"First","address":"Demo Street","yearBuilt":2010,"propertyType":"Detached","zone":"America/Regina"}
         """;
         String task="""
-        {"title":"Check furnace","area":"HVAC","due":"2027-06-01","intervalCount":1,"unitName":"months","timing":"floating"}
+        {"title":"Check furnace","groupName":"HVAC","due":"2027-06-01","intervalCount":1,"unitName":"months","timing":"floating"}
         """;
         mvc.perform(post("/api/homes").header("X-HomeLense","1").contentType("application/json").content(json))
             .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(1));

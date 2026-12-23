@@ -1,18 +1,22 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import DatePicker from './DatePicker'
 import AttachmentPicker from './AttachmentPicker'
-import { areaNames } from './areas'
+import { groupNames } from './groups'
 import { addDays, fmt, repeat, inSeason, monthLabels, rollForward } from './calendar'
 
-export function Dialog({ title, children, close, busy, error, onSave, submitText, destructive }) {
+export function Dialog({ title, children, close, busy, error, onSave, submitText, destructive, canSave = true }) {
   const modal = useRef(null)
-  useEffect(() => {
-    modal.current.showModal()
+  useLayoutEffect(() => {
+    const dialog = modal.current
+    dialog.showModal()
+    // Close before unmount so the browser can restore keyboard focus to the opener.
+    return () => dialog.close()
   }, [])
   return (
     <dialog
       ref={modal}
       id="modal"
+      aria-label={title}
       onCancel={(event) => {
         event.preventDefault()
         if (!busy) close()
@@ -22,7 +26,7 @@ export function Dialog({ title, children, close, busy, error, onSave, submitText
         id="form"
         onSubmit={(event) => {
           event.preventDefault()
-          onSave(new FormData(event.currentTarget))
+          if (canSave && !busy) onSave(new FormData(event.currentTarget))
         }}
       >
         <div className="line">
@@ -36,7 +40,7 @@ export function Dialog({ title, children, close, busy, error, onSave, submitText
           {error}
         </div>
         <div className="actions space">
-          <button disabled={busy} className={destructive ? "delete-confirm" : "primary"}>
+          <button disabled={busy || !canSave} className={destructive ? "delete-confirm" : "primary"}>
             {submitText}
           </button>
           <button type="button" disabled={busy} onClick={close}>
@@ -107,13 +111,13 @@ function Cost(props) {
   return <Field type="number" min={0} step={0.01} max={99999999} {...props} />
 }
 
-function AreaField({ area, data, linked }) {
+function GroupField({ group, data, linked }) {
   return (
     <>
-      <Field key={linked?.id ?? 'manual'} name="area" label="Area" list="area-options"
-        value={linked?.area ?? area} readOnly={!!linked} required placeholder="Select or type an area" />
-      <datalist id="area-options">
-        {areaNames(data).map(name => <option key={name} value={name} />)}
+      <Field key={linked?.id ?? 'manual'} name="groupName" label="Group" list="group-options"
+        value={linked?.groupName ?? group} readOnly={!!linked} required placeholder="Select or type a group" />
+      <datalist id="group-options">
+        {groupNames(data).map(name => <option key={name} value={name} />)}
       </datalist>
     </>
   )
@@ -149,14 +153,14 @@ export function TaskFields({ item: t, data }) {
     <>
       <div className="grid">
         <Field name="title" label="Task" value={t.title} wide required />
-        <AreaField data={data} area={t.area} linked={linked} />
+        <GroupField data={data} group={t.groupName} linked={linked} />
         <DatePicker today={data.today} name="due" label="Next due" value={due} onChange={setDue} required />
         <Select
           name="applianceId"
           label="Appliance"
           wide
           options={[['', 'None'], ...data.appliances.filter(a => !a.retired || a.id === t.applianceId)
-            .map(a => [a.id, a.name + ' (' + a.area + ')'])]}
+            .map(a => [a.id, a.name + ' (' + a.groupName + ')'])]}
           onChange={e => setDeviceId(Number(e.target.value))}
           value={t.applianceId}
         />
@@ -213,7 +217,7 @@ function ApplianceFields({ item, data }) {
   return (
     <div className="grid">
       <Field name="name" label="Appliance" value={item.name} required />
-      <AreaField data={data} area={item.area} />
+      <GroupField data={data} group={item.groupName} />
       <Field name="model" label="Model" value={item.model} />
       <Field name="serial" label="Serial number" value={item.serial} />
       <DatePicker today={data.today} name="purchased" label="Purchased" value={item.purchased} />
@@ -321,10 +325,26 @@ export function taskPayload(fd, item) {
   return payload
 }
 
-export function Editor({ type, item, kind, data, submit, ...dialog }) {
-  const [Fields, label, submitText] = editors[type]
+export function Editor({ type, item, kind, data, submit, clearError, ...dialog }) {
   const [dateError, setDateError] = useState('')
   const [files, setFiles] = useState([])
+  if (type === 'groupIcon') {
+    return <Dialog {...dialog} title="Change group icon" submitText="Save icon" canSave={files.length === 1}
+      onSave={fd => {
+        fd.set('groupName', item.name)
+        fd.set('file', files[0].file)
+        return submit('home/group/icon', fd)
+      }}>
+      <div className="group-icon-picker">
+        <h3 className="hd-row">{item.iconUrl && <img className="hd-icon" src={item.iconUrl} alt="Current icon"/>}{item.name}</h3>
+        <AttachmentPicker items={files} busy={dialog.busy} groupIcon setItems={next => {
+          clearError()
+          setFiles(next)
+        }}/>
+      </div>
+    </Dialog>
+  }
+  const [Fields, label, submitText] = editors[type]
   const title = ['complete', 'undo'].includes(type) ? label : (item.id ? 'Edit ' : 'Add ') + label
   function onSave(fd) {
     if (type === 'complete') {

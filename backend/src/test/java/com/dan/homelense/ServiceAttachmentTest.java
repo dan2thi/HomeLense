@@ -24,7 +24,7 @@ class ServiceAttachmentTest {
     @Test void saveMultipleFilesDownloadAndUndo() throws Exception {
         var mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(ingress).build();
         String task = """
-                {"title":"Filter","area":"Interior","due":"2024-01-20","intervalCount":1,
+                {"title":"Filter","groupName":"Interior","due":"2024-01-20","intervalCount":1,
                  "unitName":"months","timing":"floating"}
                 """;
         mvc.perform(post("/api/task?rev=0").header("X-HomeLense","1").contentType("application/json")

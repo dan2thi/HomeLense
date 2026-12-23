@@ -35,7 +35,7 @@ function savedTheme() {
 export default function App() {
   const [homes, setHomes] = useState(null)
   const [page, setPage] = useState('Home')
-  const [area, setArea] = useState(null)
+  const [group, setGroup] = useState(null)
   const [taskId, setTaskId] = useState(null)
   const [houseId, setHouseId] = useState(null)
   const [editor, setEditor] = useState(null)
@@ -69,9 +69,9 @@ export default function App() {
     }
   }, [notice])
 
-  function go(target, selectedArea = null) {
+  function go(target, selectedGroup = null) {
     setError('')
-    setArea(selectedArea)
+    setGroup(selectedGroup)
     setPage(target)
     window.scrollTo(0, 0)
   }
@@ -79,12 +79,12 @@ export default function App() {
     setHouseId(id)
     if (task) {
       setTaskId(task.id)
-      go('Task', task.area)
+      go('Task', task.groupName)
     } else go('Overview')
   }
   function openTask(task) {
     setTaskId(task.id)
-    go('Task', area)
+    go('Task', group)
   }
   function edit(type, item = {}, kind) {
     setError('')
@@ -113,7 +113,7 @@ export default function App() {
       if (path === 'home') go('Overview')
       if (updated) {
         setHomes(updated)
-        if (path === 'home/area/rename') setArea(body.newName)
+        if (path === 'home/group/rename') setGroup(body.newName)
         setNotice('Saved')
         return true
       } else {
@@ -206,10 +206,10 @@ export default function App() {
               {...dialogProps}
             />
           ) : page === 'Overview' && data ? (
-            <HomeDetails key={houseId} data={data} area={area} go={go} edit={edit}
-              busy={busy} openTask={openTask} rename={newName => submit('home/area/rename', {currentName: area, newName})} />
+            <HomeDetails key={houseId} data={data} group={group} go={go} edit={edit}
+              busy={busy} openTask={openTask} rename={newName => submit('home/group/rename', {currentName: group, newName})} />
           ) : page === 'Task' && data ? (
-            <TaskPage key={houseId + '/' + taskId} data={data} taskId={taskId} area={area}
+            <TaskPage key={houseId + '/' + taskId} data={data} taskId={taskId} group={group}
               go={go} edit={edit} busy={busy} error={editor ? '' : error} submit={submit} />
           ) : page === 'Paint' && data ? (
             <PaintPage key={houseId} data={data} go={go} submit={submit}
@@ -253,7 +253,7 @@ export default function App() {
           <p className="space">This name is saved in this browser.</p>
         </Dialog>
       ) : (
-        editor && <Editor {...editor} {...dialogProps} data={data} />
+        editor && <Editor {...editor} {...dialogProps} data={data} clearError={() => setError('')} />
       )}
       <div id="notice" role="status">
         {notice}
