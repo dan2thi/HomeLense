@@ -2,6 +2,7 @@ name: Home Assistant app
 
 on:
   push:
+    branches: [master]
   pull_request:
   workflow_dispatch:
     inputs:
