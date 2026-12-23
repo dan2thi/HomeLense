@@ -13,7 +13,6 @@ final class BillText {
     private BillText() {}
     static final String DATE = "(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?[ \\t]+\\d{1,2},[ \\t]*\\d{4}";
     static final String NUMBER = "(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\\.[0-9]+)?";
-    static final String MONEY = "(-?\\$?[ \\t]*"+NUMBER+")";
     static Matcher match(String text, String regex, String label) {
         Matcher m = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.MULTILINE).matcher(text);
         if (!m.find()) throw new IllegalArgumentException("Cannot identify " + label + ". Review or enter the bill manually.");
@@ -35,7 +34,10 @@ final class BillText {
     }
     static BigDecimal charge(String section, String label) {
         // A PDF may put a sidebar on the same extracted line as the totals.
-        var m = match(section, "(?:^|[ \\t])"+label+"[ \\t.]+(-?\\$?[ \\t]*[0-9,]+\\.[0-9]{2})(?![0-9.])[ \\t]*(CR\\b)?\\*?(?=$|\\r?\\n|[ \\t]|[A-Za-z])", label);
+        return signedAmount(section, "(?:^|[ \\t])"+label+"[ \\t.]+", "[0-9,]+\\.[0-9]{2}", label);
+    }
+    static BigDecimal signedAmount(String text, String prefix, String digits, String label) {
+        var m = match(text, prefix+"(-?\\$?[ \\t]*"+digits+")(?![0-9.])[ \\t]*(CR\\b)?\\*?(?=$|\\r?\\n|[ \\t]|[A-Za-z])", label);
         var value = number(m.group(1));
         return m.group(2) == null ? value : value.abs().negate();
     }

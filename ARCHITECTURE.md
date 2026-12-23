@@ -186,7 +186,7 @@ The [local parser package](backend/src/main/java/com/dan/homelense/service/utili
 
 | Provider and kind | Extraction and reporting rule |
 | --- | --- |
-| SaskPower, `ELECTRICITY` | Read billed kWh and add electrical charges to surcharge and taxes. Cross-check New Charges when present. Exclude past balances. Show separate usage and CAD cost charts. |
+| SaskPower, `ELECTRICITY` | Read billed kWh and sum electrical charges, surcharge and taxes, and any separate federal carbon tax subtotal. Treat CR as a credit on subtotals and New Charges. Cross-check the signed sum against New Charges when present. Exclude past balances. Show separate usage and CAD cost charts. |
 | SaskEnergy, `GAS` | Read meter dates in current-then-previous order. Delivery and consumption quantities must agree. Store `m3` usage only. Ignore installment amounts and omit cost charts. |
 | City of Saskatoon, `WATER` | Limit parsing to the water, sewer and infrastructure section. Keep original `ft3` or `m3`. Show usage in m³ and three cost bars per period for water plus its service charge, sewer plus its service charge, and infrastructure. Exclude stormwater and waste. |
 

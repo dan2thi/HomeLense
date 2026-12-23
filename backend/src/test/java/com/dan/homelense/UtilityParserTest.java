@@ -81,6 +81,26 @@ class UtilityParserTest {
         p=parse(power("Nov. 10, 2026","Dec. 16, 2026","792","153.73","23.06","176.79"));
         decimal("792",p.usage());decimal("176.79",p.electricityCost());
     }
+    @Test void electricityCreditsUseTheSignOfNewCharges() throws Exception {
+        String credit=power("Mar. 1, 2025","Apr. 2, 2025","1,250","40.00CR","6.00 CR","46.00 CR");
+        decimal("-46.00",parse(credit).electricityCost());
+        decimal("-46.00",parse(credit.replace(": $46.00 CR",":$46CR")).electricityCost());
+        assertThrows(IllegalArgumentException.class,()->parse(credit.replace("$46.00 CR","$46.00")));
+    }
+    @Test void electricityIncludesSeparateFederalCarbonTaxOnce() throws Exception {
+        String bill=power("Jan. 1, 2025","Feb. 2, 2025","650","100.00","15.00","119.20")
+                .replace("Total surcharge","Federal Carbon Charge 4.00\nGST 0.20\nTotal federal carbon tax .... 4.20\nTotal surcharge");
+        decimal("119.20",parse(bill).electricityCost());
+        assertThrows(IllegalArgumentException.class,()->parse(bill.replace("119.20","115.00")));
+    }
+    @Test void electricityCreditIncludesFederalCarbonTaxCredit() throws Exception {
+        String bill=power("Dec. 1, 2024","Jan. 2, 2025","1,250","40.00CR","6.00CR","48.10 CR")
+                .replace("Total surcharge","Total federal carbon tax .... 2.10CR\nTotal surcharge");
+        var result=parse(bill);
+        decimal("1250",result.usage());
+        decimal("-48.10",result.electricityCost());
+        assertThrows(IllegalArgumentException.class,()->parse(bill.replace("48.10","48.11")));
+    }
     @Test void gasThreePeriods() throws Exception {
         for(var v:new String[][]{{"MAY 04, 2026","APR 02, 2026","231.559"},{"SEP 02, 2026","AUG 05, 2026","49.036"},{"DEC 02, 2026","NOV 03, 2026","228.835"}}) {
             var p=parse(gas(v[0],v[1],v[2]));decimal(v[2],p.usage());assertTrue(p.periodStart().isBefore(p.periodEnd()));
