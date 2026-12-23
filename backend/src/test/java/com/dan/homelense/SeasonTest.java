@@ -19,7 +19,7 @@ class SeasonTest {
     @Test void seasonalTaskSaveLogUndoAndClear() throws Exception {
         var mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(ingress).build();
         String task = """
-                {"title":"Water lawn","area":"Lawn","due":"2023-10-15","intervalCount":1,
+                {"title":"Water lawn","groupName":"Lawn","due":"2023-10-15","intervalCount":1,
                  "unitName":"months","timing":"floating","seasonMask":224}
                 """;
         mvc.perform(post("/api/task?rev=0").header("X-HomeLense","1").contentType("application/json")

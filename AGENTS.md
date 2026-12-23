@@ -60,17 +60,17 @@ Without an explicit profile, the app defaults to MariaDB and requires `DB_PASSWO
 
 ### Frontend
 
-- `App.jsx` owns page, house, area, task, dialog, busy and error state. For an Overview child page, follow `PaintPage` or `UtilityPage`. Wire the tile in `HomeDetails.jsx`, `inside` and active-tab logic, page rendering, back navigation and error placement in `App.jsx`. Key local state by home or item when switching should reset drafts.
+- `App.jsx` owns page, house, group, task, dialog, busy and error state. For an Overview child page, follow `PaintPage` or `UtilityPage`. Wire the tile in `HomeDetails.jsx`, `inside` and active-tab logic, page rendering, back navigation and error placement in `App.jsx`. Key local state by home or item when switching should reset drafts.
 - Use `api.js` and the parent's `submit` callback for saves. Keep URLs relative, including downloads. Preserve `X-HomeLense: 1` on non-GET/HEAD requests. Let the browser set multipart boundaries. Use the existing reload-after-save flow and display failures where the user is editing.
 - Reuse `Dialog`, `TaskFields`, `taskPayload`, `DatePicker`, `AttachmentPicker` and `Icon` when applicable. Preserve ISO date-only values, CAD formatting, the green theme, existing layout and responsive behavior. Scope feature styles to avoid affecting other pages. Keep keyboard navigation, accessible labels, focus behavior and visible errors.
-- Keep calculations in testable helpers such as `calendar.js`, `areas.js` and `utilities.js`. The server remains authoritative for validation, persistence and due dates. Avoid a new UI dependency for a feature the existing components handle.
+- Keep calculations in testable helpers such as `calendar.js`, `groups.js` and `utilities.js`. The server remains authoritative for validation, persistence and due dates. Avoid a new UI dependency for a feature the existing components handle.
 
 ## Common change paths
 
 | Request | Files and rules to check |
 | --- | --- |
 | Add a home question | Update `property.js` defaults, attribute list and conditions, then `HomeForm.jsx` rendering and `visible` submission filtering. Check edit round trips and whether the value warrants a typed field instead of a map entry. |
-| Change areas or appliance linking | Keep `areas.js` and `HomeServiceImpl.DEFAULT_AREAS` synchronized. Test an empty renamed built-in, a custom area, a device move, standalone tasks and historical labels. |
+| Change groups or appliance linking | Keep `groups.js` and `HomeServiceImpl.DEFAULT_GROUPS` synchronized. Test an empty renamed built-in, a custom group, a device move, standalone tasks and historical labels. |
 | Add a task field | Follow `TaskFields` and `taskPayload` in `Editor.jsx` through `TaskRequest`, `TaskWriter` and `Chore`. Verify the dialog and `TaskPage`. If history needs the original value, snapshot it in `ServiceEntry.forTask` before the task changes. |
 | Change recurrence | Update `Chore.after`, `inSeason`, `rollForward` and `calendar.js` projections together. Check fixed and floating timing, overdue skips, leap years, month ends, zero mask, one-time completion, off-season dates and undo. |
 | Change files or receipts | Trace `api.js`, multipart names, `Attachments`, service validation, metadata queries, download checks and delete cascades. Preserve legacy `file` receipts and multiple `attachments`. Check aggregate and per-file limits. |
@@ -95,7 +95,7 @@ For focused work, use commands such as `mvn -f backend/pom.xml "-Dtest=PlannerTe
 | Concern | Existing tests to read or extend |
 | --- | --- |
 | Setup, multi-home isolation, removal | `HomesTest`, `HomeDeletionTest` |
-| Area names, device moves and grouping | `AreaRenameTest`, `RecordsTest`, `areas.test.js` |
+| Group names, device moves and grouping | `GroupRenameTest`, `GroupIconTest`, `GroupMigrationTest`, `RecordsTest`, `groups.test.js` |
 | Recurrence, logging and undo | `PlannerTest`, `SeasonTest`, `ServiceAttachmentTest` |
 | Records and paint | `RecordsTest`, `PaintCatalogTest` |
 | Bill parsing, persistence and charts | `UtilityParserTest`, `UtilityBillTest`, `utilities.test.js` |

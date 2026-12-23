@@ -34,7 +34,7 @@ class WebTest {
         {"name":"Test","zone":"America/Regina","details":""}
         """;
         String task="""
-        {"title":"Check filter","area":"HVAC",
+        {"title":"Check filter","groupName":"HVAC",
         "due":"2024-02-29","intervalCount":1,"unitName":"years","timing":"fixed"}
         """;
         mvc.perform(post("/api/home?rev=0").with(supervisor).header("X-HomeLense","1").contentType("application/json").content(json))
@@ -42,7 +42,7 @@ class WebTest {
         mvc.perform(post("/api/home?rev=0").with(supervisor).header("X-HomeLense","1").contentType("application/json").content(json))
             .andExpect(status().isConflict());
         mvc.perform(post("/api/appliance?rev=1").with(supervisor).header("X-HomeLense","1")
-            .contentType("application/json").content("{\"name\":\"Furnace\",\"area\":\"Basement\"}")).andExpect(status().isOk());
+            .contentType("application/json").content("{\"name\":\"Furnace\",\"groupName\":\"Basement\"}")).andExpect(status().isOk());
         mvc.perform(post("/api/task?rev=2").with(supervisor).header("X-HomeLense","1")
             .contentType("application/json").content(task)).andExpect(status().isOk());
         mvc.perform(multipart("/api/complete/1?rev=3").file(new MockMultipartFile("file","proof.jpg","image/jpeg","receipt".getBytes()))

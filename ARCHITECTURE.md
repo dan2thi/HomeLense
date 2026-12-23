@@ -2,7 +2,7 @@
 
 HomeLense is a shared household maintenance application for multiple homes. A React client reads a snapshot of each home and sends changes to a Spring Boot service. One relational database holds the business data and uploaded files. The application can run locally or inside Home Assistant Ingress.
 
-This document describes the implementation at schema version V7. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
+This document describes the implementation at schema version V8. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
 
 ## Where to start
 
@@ -10,7 +10,7 @@ This document describes the implementation at schema version V7. Use [AGENTS.md]
 | --- | --- | --- |
 | Navigation, refresh, conflicts | `main.jsx`, `App.jsx`, `api.js` | `config/Ingress`, `controller/ApiErrors`, `service/impl/HouseAccess` |
 | Dashboard, home management, property questions | `Dashboard.jsx`, `HomeForm.jsx`, `property.js`, `calendar.js` | `HomeController`, `Profile`, `HomeServiceImpl`, `House` |
-| Overview, areas, devices | `HomeDetails.jsx`, `areas.js`, `Workspace.jsx`, `Editor.jsx` | `HomeServiceImpl.renameArea`, `ApplianceServiceImpl`, `TaskWriter` |
+| Overview, groups, devices | `HomeDetails.jsx`, `groups.js`, `Workspace.jsx`, `Editor.jsx` | `HomeServiceImpl.renameGroup`, `ApplianceServiceImpl`, `TaskWriter` |
 | Task editing, history, scheduling | `TaskPage.jsx`, `Editor.jsx`, `Plan.jsx`, `calendar.js`, `Workspace.jsx` | `TaskController`, `TaskServiceImpl`, `Chore`, `ServiceEntry` |
 | Documents and older record types | `Workspace.jsx`, `Editor.jsx` | `RecordServiceImpl`, `HomeRecord`, `RecordFile` |
 | Rooms, paint finishes and photos | `PaintPage.jsx`, `paint.css` | `PaintServiceImpl`, `PaintRoom`, `Paint`, `RoomColor`, `PaintPhoto` |
@@ -65,10 +65,11 @@ All people with access share the same homes and write permissions. The browser d
 
 ```text
 HomeSnapshot
-  home          House including id, revision, zone, attributes, areaNames, coverPhoto
+  home          House including id, revision, zone, attributes, groupNames, coverPhoto
   today         ISO date in this home's time zone
   tasks         Chore[] ordered by due date then title
   appliances    Appliance[] ordered by name
+  groupIcons    GroupIconInfo[] with id and groupName, ordered by ID
   records       HomeRecord[] ordered by recorded date then ID, newest first
   entries       ServiceEntry[] newest done date then highest ID, with attachment metadata
   rooms         PaintRoom[] by ID, with ordered color mappings
@@ -99,7 +100,9 @@ Paths below are relative to `api/`. Always send explicit `houseId` for scoped re
 | `GET homes`, `GET state` | Snapshot list or individual snapshot |
 | `POST homes`, `POST home` | JSON `Profile`. Creation returns `{id}` and takes no house or revision query. |
 | `DELETE homes/{id}` | Permanently deletes one house, returns 204 |
-| `POST home/area/rename` | JSON `{currentName, newName}` |
+| `POST home/group/rename` | JSON `{currentName, newName}` |
+| `POST home/group/icon` | Multipart `groupName` and one `file` for a custom group |
+| `GET home/group/icon/{id}` | PNG thumbnail scoped by `houseId` |
 | `POST appliance`, `POST task` | JSON `ApplianceRequest` or `TaskRequest` |
 | `POST complete/{taskId}` | Multipart `Completion` with optional repeated `attachments` and legacy `file` |
 | `POST undo/{entryId}` | Latest completion for the task only. The ID identifies the service entry. |
@@ -115,7 +118,7 @@ Paths below are relative to `api/`. Always send explicit `houseId` for scoped re
 
 ## Data model and lifecycle
 
-The [Flyway migrations](backend/src/main/resources/db/migration) define the database. V1 establishes the home, maintenance and record tables. V2 removes the former equipment field. V3 adds area names, V4 seasonal scheduling, V5 multiple service attachments, V6 rooms and paint, and V7 utility bills. Hibernate validates the result at startup. Flyway clean is disabled. Large columns use `${largeText}` and `${largeBinary}` placeholders mapped to CLOB/BLOB on H2 and LONGTEXT/LONGBLOB on MariaDB.
+The [Flyway migrations](backend/src/main/resources/db/migration) define the database. V1 establishes the home, maintenance and record tables. V2 removes the former equipment field. V3 adds built-in name overrides, V4 seasonal scheduling, V5 multiple service attachments, V6 rooms and paint, and V7 utility bills. V8 renames the overrides table to `home_group_names` and the appliance, chore and service entry columns to `group_name`. It adds `group_icon` and renames the home attribute key `sizeM2` to `sizeSqFt` without changing the stored text. Hibernate validates the result at startup. Flyway clean is disabled. Large columns use `${largeText}` and `${largeBinary}` placeholders mapped to CLOB/BLOB on H2 and LONGTEXT/LONGBLOB on MariaDB.
 
 The [database ER diagram](DATABASE-ERD.md) shows each table's keys, foreign keys, and relationship cardinality.
 
@@ -129,21 +132,22 @@ V1 inserts a placeholder home. `HomeServiceImpl.add` can reuse ID 1 only while i
 
 ### Navigation, home setup and dashboard
 
-`main.jsx` mounts `App` into `#root`. The selected `page`, `houseId`, `area`, `taskId` and `editor` live in React state. There is no URL router or persisted navigation. A hard reload returns to the dashboard. The left rail opens Home, Notifications or a Profile dialog and contains the theme controls. Browser local storage holds the display label in `homelense.display` and the color theme in `homelense.theme`. Notifications are computed in the browser from loaded tasks.
+`main.jsx` mounts `App` into `#root`. The selected `page`, `houseId`, `group`, `taskId` and `editor` live in React state. There is no URL router or persisted navigation. A hard reload returns to the dashboard. The left rail opens Home, Notifications or a Profile dialog and contains the theme controls. Browser local storage holds the display label in `homelense.display` and the color theme in `homelense.theme`. Notifications are computed in the browser from loaded tasks.
 
-The in-home tabs are Overview, Plan and Appliances. Overview renders `HomeDetails` and optionally `AreaDetails`. Task, Paint, Utilities and Home records are child pages under Overview. The Documents tile under Home Properties opens Home records. `Workspace` renders Plan, Appliances and Home records.
+The in-home tabs are Overview, Plan and Appliances. Overview renders `HomeDetails` and optionally `GroupDetails`. Task, Paint, Utilities and Home records are child pages under Overview. The Documents tile under Home Properties opens Home records. `Workspace` renders Plan, Appliances and Home records.
 
 `HomeForm` handles Add and Edit. Creation needs address and year built. Name defaults to the address, zone defaults to `America/Regina`. `property.js` supplies settings and applicability rules. `HomeForm.visible` removes hidden answers from the submitted attribute map. Supplying a map replaces the previous map, so adding a field requires checking both hydration and submission. Home details never generate a task list. Manage opens editing and the permanent-delete confirmation.
 
 Dashboard counts use active chores. Overdue means `due < today`. Due soon includes today through `today + 7 days`. Care is the rounded percentage of active chores that are not overdue. A home without active chores has no score. The dashboard averages only available home scores, with equal weight per home. The greeting uses the device clock. Scheduling uses the server's per-home `today`, which remains unchanged until data is refreshed.
 
-### Areas, appliances and chores
+### Groups, appliances and chores
 
-- Areas are derived from built-in names, appliance areas and standalone task areas. There is no area entity. `areas.js` and `HomeServiceImpl.DEFAULT_AREAS` share the built-in list. `House.areaNames` maps original keys to new labels so an empty renamed area keeps its icon. A custom area can disappear when its last source is removed.
-- Inline rename rejects duplicate names ignoring case, updates the built-in map where applicable, synchronizes device and task areas, and rewrites matching historical entry area labels for that home. This is an explicit exception to ordinary historical snapshots.
-- A chore has zero or one appliance. `TaskWriter` derives linked chore areas from the same-house appliance. `ApplianceServiceImpl` updates linked chores when the device moves. Retiring a device keeps its tasks. Standalone tasks use their own area.
-- Area pages show grouped devices first and standalone jobs below. `areas.js` distinguishes archived one-time tasks with a completion from other archived tasks. All includes active and completed jobs. The Archived filter appears when relevant.
-- A task card in an area opens `TaskPage`. Other entry points can still open the task dialog. Both reuse `TaskFields` and `taskPayload` from `Editor.jsx`. Task history filters by task ID and uses `HistoryRow` from `Workspace.jsx`, newest first.
+- Groups are derived from built-in names, appliance groups and standalone task groups. There is no group entity. `groups.js` and `HomeServiceImpl.DEFAULT_GROUPS` share the built-in list. `House.groupNames` maps original keys to new labels so an empty renamed group keeps its icon. Tasks, appliances and service entries expose the label as `groupName`.
+- Custom groups start with a tag. `GroupIcons` follows explicit renames and removes the icon when the last appliance or standalone task moves out of a group. Deleting a house cascades to its icons.
+- Inline rename rejects duplicate names ignoring case, updates the built-in map where applicable, synchronizes device and task groups, and rewrites matching historical entry group labels for that home. This is an explicit exception to ordinary historical snapshots.
+- A chore has zero or one appliance. `TaskWriter` derives linked chore groups from the same-house appliance. `ApplianceServiceImpl` updates linked chores when the device moves. Retiring a device keeps its tasks. Standalone tasks use their own group.
+- Group pages show grouped devices first and standalone jobs below. `groups.js` distinguishes archived one-time tasks with a completion from other archived tasks. All includes active and completed jobs. The Archived filter appears when relevant.
+- A task card in a group opens `TaskPage`. Other entry points can still open the task dialog. Both reuse `TaskFields` and `taskPayload` from `Editor.jsx`. Task history filters by task ID and uses `HistoryRow` from `Workspace.jsx`, newest first.
 
 ### Scheduling, completion and undo
 
@@ -160,7 +164,7 @@ Dashboard counts use active chores. Overdue means `due < today`. Due soon includ
 For a monthly floating June–August task completed August 15, the next candidate is September 15. The seasonal adjustment yields June 15 of the next year. Do not simply advance to the first day of June.
 
 1. `TaskServiceImpl.completeWithAttachments` requires an active task with a due date. Completion must be in season, strictly after the previous completion and no later than today in the home zone. SQL also enforces unique `(task_id, done)`.
-2. `ServiceEntry.forTask` captures title, area, appliance, previous due date and previous completion **before** schedule changes. The service records who, cost, minutes and notes. It updates `lastDone` and advances the due date or archives a one-time job.
+2. `ServiceEntry.forTask` captures title, group, appliance, previous due date and previous completion **before** schedule changes. The service records who, cost, minutes and notes. It updates `lastDone` and advances the due date or archives a one-time job.
 3. Saving the log and any attachments belongs to the same transaction. Undo accepts only the entry whose date matches the task's current `lastDone`. It restores `previousDone`, rolls `previousDue` into the current seasonal window, unarchives the task and deletes the entry and dependent files. Undo does not revert arbitrary task edits.
 
 Use ISO date-only strings and `LocalDate`. Client helpers use UTC calendar arithmetic to avoid day shifts. `DatePicker.jsx` posts a hidden form value. Keep picker constraints, forecast behavior and server validation aligned. Standard monetary values use `BigDecimal` with up to two decimal places and CAD display. Utility credits have different sign rules.
@@ -169,7 +173,7 @@ Use ISO date-only strings and `LocalDate`. Client helpers use UTC calendar arith
 
 `HomeRecord.kind` is one of `Documents`, `Utilities` or `Paint`. The kind cannot change on edit. Home records shows current or archived documents and, in the current view, matching service entries with files. Legacy Utilities and Paint rows remain stored and available through the records API. The dedicated Utilities and Colors & paint pages use their own tables.
 
-`PaintPage` starts on Rooms. Paint rooms are independent of maintenance areas. A paint can be reused across rooms and surfaces. Mapping a room validates every paint against the home and replaces all mappings in submitted order, up to 100 rows. Repeated surfaces and optional labels support accent colors. An empty array clears the mapping. Removing a room deletes its mappings. A paint in use cannot be deleted until unmapped.
+`PaintPage` starts on Rooms. Paint rooms are independent of maintenance groups. A paint can be reused across rooms and surfaces. Mapping a room validates every paint against the home and replaces all mappings in submitted order, up to 100 rows. Repeated surfaces and optional labels support accent colors. An empty array clears the mapping. Removing a room deletes its mappings. A paint in use cannot be deleted until unmapped.
 
 ### Utilities and PDF import
 
@@ -194,6 +198,7 @@ Spring multipart limits are 5 MB per file and 51 MB per request. Check `api.js`,
 
 | Feature | Storage and constraints |
 | --- | --- |
+| Group icon | One JPG or PNG up to 5 MB and 40 megapixels. The server saves a PNG thumbnail up to 120 pixels on the longest side. Built-in groups retain their icons after renaming. |
 | Home cover | The browser accepts JPEG/PNG/WebP up to 15 MB and center-crops to 800 × 500 JPEG. JSON carries the data URL. The backend checks JPEG markers and a 900,000-character limit. Null preserves, blank clears. |
 | Service log | Up to ten PDF/JPEG/PNG uploads across repeated `attachments` and legacy `file`. Old receipts share entry IDs. New attachments have their own IDs. |
 | Home record | One optional PDF/JPEG/PNG in `record_file`, keyed by record ID. A second file needs another record. |

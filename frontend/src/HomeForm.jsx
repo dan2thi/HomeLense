@@ -212,7 +212,7 @@ export default function HomeForm({ data, cancel, submit, busy, error }) {
               min: 1000,
               max: 2500,
             })}
-            {number('sizeM2', 'Size (m²)', 0.01, 0, 10000000)}
+            {number('sizeSqFt', 'Size (sq ft)', 0.01, 0, 10000000)}
             {number('bedrooms', 'Bedrooms')}
             {number('bathrooms', 'Bathrooms', 0.5)}
           </div>

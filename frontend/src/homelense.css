@@ -235,14 +235,14 @@ strong {
   gap: 16px;
   grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
 }
-.appliance-areas {
+.appliance-groups {
   align-items: start;
 }
-.appliance-area {
+.appliance-group {
   display: grid;
   gap: 12px;
 }
-.appliance-area > h2 {
+.appliance-group > h2 {
   margin: 0;
 }
 .appliance-card {

@@ -16,11 +16,13 @@ public class ApplianceServiceImpl implements ApplianceService {
     private final HouseAccess access;
     private final ApplianceRepository appliances;
     private final ChoreRepository tasks;
+    private final GroupIcons icons;
 
-    public ApplianceServiceImpl(HouseAccess access, ApplianceRepository appliances, ChoreRepository tasks) {
+    public ApplianceServiceImpl(HouseAccess access, ApplianceRepository appliances, ChoreRepository tasks, GroupIcons icons) {
         this.access = access;
         this.appliances = appliances;
         this.tasks = tasks;
+        this.icons = icons;
     }
 
     @Override
@@ -30,10 +32,11 @@ public class ApplianceServiceImpl implements ApplianceService {
                 : appliances.findByIdAndHouseId(input.id(), houseId).orElseThrow(Rules::missing);
         appliance.houseId = houseId;
         appliance.name = name(input.name());
-        appliance.area = name(input.area());
+        String previousGroup = appliance.groupName;
+        appliance.groupName = name(input.groupName());
         if (appliance.id != null) {
             tasks.findByHouseIdAndApplianceId(houseId, appliance.id)
-                    .forEach(task -> task.area = appliance.area);
+                    .forEach(task -> task.groupName = appliance.groupName);
         }
         appliance.model = field(input.model(), 120, false);
         appliance.serial = field(input.serial(), 120, false);
@@ -44,5 +47,6 @@ public class ApplianceServiceImpl implements ApplianceService {
                 || !appliance.warranty.isBefore(appliance.purchased), "Check warranty dates.");
         appliance.retired = Boolean.TRUE.equals(input.retired());
         appliances.save(appliance);
+        icons.afterMove(houseId, previousGroup, appliance.groupName);
     }
 }

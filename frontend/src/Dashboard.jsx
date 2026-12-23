@@ -70,7 +70,7 @@ export default function Dashboard({ homes, notifications, open, add, profile }) 
                   {h.home.name} · {fmt(t.due)}
                 </small>
                 <h3>{t.title}</h3>
-                <small>{t.area}</small>
+                <small>{t.groupName}</small>
               </div>
               <span className={'badge ' + (t.due < h.today ? 'late' : '')}>
                 {t.due < h.today ? 'Overdue' : t.due === h.today ? 'Today' : 'Due soon'}

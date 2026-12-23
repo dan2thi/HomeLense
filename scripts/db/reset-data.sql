@@ -22,7 +22,8 @@ DELETE FROM home_record;
 DELETE FROM utility_bill;
 DELETE FROM paint_room;
 DELETE FROM paint;
-DELETE FROM home_area_names;
+DELETE FROM group_icon;
+DELETE FROM home_group_names;
 DELETE FROM house_attributes;
 DELETE FROM house;
 

@@ -21,7 +21,7 @@ class PlannerTest {
     @Autowired HomeService homes;
     @Autowired TaskService tasks;
     Chore chore(String unit,String mode) {
-        var c=new Chore(); c.title="Filter"; c.area="Basement"; c.intervalCount=1;
+        var c=new Chore(); c.title="Filter"; c.groupName="Basement"; c.intervalCount=1;
         c.unitName=unit; c.timing=mode; c.due=LocalDate.parse("2024-01-31");
         return c;
     }

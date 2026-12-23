@@ -17,11 +17,12 @@ import static com.dan.homelense.service.impl.Rules.*;
 @Service
 @Transactional
 public class HomeServiceImpl implements HomeService {
-    private static final List<String> DEFAULT_AREAS = List.of(
+    private static final List<String> DEFAULT_GROUPS = List.of(
             "Exterior", "Lawn", "Interior", "HVAC & Climate", "Plumbing", "Electrical",
             "Safety", "Appliances", "Structural", "Laundry room", "Pest Control");
     private final HouseRepository houses;
     private final HouseAccess access;
+    private final GroupIcons groupIcons;
     private final ChoreRepository tasks;
     private final ApplianceRepository appliances;
     private final ServiceEntryRepository entries;
@@ -34,7 +35,7 @@ public class HomeServiceImpl implements HomeService {
     private final UtilityBillRepository utilityBills;
 
     public HomeServiceImpl(HouseRepository houses,
-            HouseAccess access,
+            HouseAccess access, GroupIcons groupIcons,
             ChoreRepository tasks,
             ApplianceRepository appliances,
             ServiceEntryRepository entries,
@@ -43,6 +44,7 @@ public class HomeServiceImpl implements HomeService {
             RoomColorRepository colors, PaintPhotoRepository photos, UtilityBillRepository utilityBills) {
         this.houses = houses;
         this.access = access;
+        this.groupIcons = groupIcons;
         this.tasks = tasks;
         this.appliances = appliances;
         this.entries = entries;
@@ -82,7 +84,7 @@ public class HomeServiceImpl implements HomeService {
     }
 
     @Override
-    public void renameArea(long houseId, long revision, AreaRename request) {
+    public void renameGroup(long houseId, long revision, GroupRename request) {
         String current = name(request.currentName());
         String replacement = name(request.newName());
         House house = access.change(houseId, revision);
@@ -91,33 +93,50 @@ public class HomeServiceImpl implements HomeService {
         var jobs = tasks.findByHouseIdOrderByDueAscTitleAsc(houseId);
         var names = new java.util.TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
         String original = null;
-        for (String key : DEFAULT_AREAS) {
-            String display = house.areaNames.getOrDefault(key, key);
+        for (String key : DEFAULT_GROUPS) {
+            String display = house.groupNames.getOrDefault(key, key);
             names.add(display);
             if (current.equalsIgnoreCase(display)) original = key;
         }
-        devices.forEach(device -> names.add(device.area));
-        jobs.stream().filter(job -> job.applianceId == null).forEach(job -> names.add(job.area));
+        devices.forEach(device -> names.add(device.groupName));
+        jobs.stream().filter(job -> job.applianceId == null).forEach(job -> names.add(job.groupName));
         if (!names.remove(current)) throw Rules.missing();
-        check(!names.contains(replacement), "This home already has an area with that name.");
+        check(!names.contains(replacement), "This home already has a group with that name.");
 
-        // Keep the built-in slot and icon even when this area has no tasks or devices.
+        // Keep the built-in slot and icon even when this group has no tasks or devices.
         if (original != null) {
-            if (original.equals(replacement)) house.areaNames.remove(original);
-            else house.areaNames.put(original, replacement);
+            if (original.equals(replacement)) house.groupNames.remove(original);
+            else house.groupNames.put(original, replacement);
+        } else {
+            groupIcons.rename(houseId, current, replacement);
         }
-        var deviceAreas = new java.util.HashMap<Long, String>();
+        var deviceGroups = new java.util.HashMap<Long, String>();
         for (Appliance device : devices) {
-            if (current.equalsIgnoreCase(device.area)) device.area = replacement;
-            deviceAreas.put(device.id, device.area);
+            if (current.equalsIgnoreCase(device.groupName)) device.groupName = replacement;
+            deviceGroups.put(device.id, device.groupName);
         }
         for (Chore job : jobs) {
-            if (job.applianceId != null) job.area = deviceAreas.getOrDefault(job.applianceId, job.area);
-            else if (current.equalsIgnoreCase(job.area)) job.area = replacement;
+            if (job.applianceId != null) job.groupName = deviceGroups.getOrDefault(job.applianceId, job.groupName);
+            else if (current.equalsIgnoreCase(job.groupName)) job.groupName = replacement;
         }
         for (ServiceEntry entry : entries.findByHouseIdOrderByDoneDescIdDesc(houseId)) {
-            if (current.equalsIgnoreCase(entry.area)) entry.area = replacement;
+            if (current.equalsIgnoreCase(entry.groupName)) entry.groupName = replacement;
         }
+    }
+
+    @Override
+    public void saveGroupIcon(long houseId, long revision, String groupName, Upload file) {
+        House house = access.change(houseId, revision);
+        if (!house.configured) throw missing();
+        String display = name(groupName);
+        check(DEFAULT_GROUPS.stream().noneMatch(key -> display.equalsIgnoreCase(house.groupNames.getOrDefault(key, key))),
+                "Built-in groups keep their original icons.");
+        groupIcons.save(houseId, display, file);
+    }
+
+    @Override
+    public byte[] groupIcon(long houseId, long id) {
+        return groupIcons.read(houseId, id);
     }
 
     @Override
@@ -132,7 +151,7 @@ public class HomeServiceImpl implements HomeService {
         rooms.deleteForHouse(houseId);
         paints.deleteForHouse(houseId);
         utilityBills.deleteForHouse(houseId);
-        houses.delete(house);
+        houses.delete(house); // Group icons cascade from the house.
     }
 
     private HomeSnapshot snapshot(House house) {
@@ -151,6 +170,7 @@ public class HomeServiceImpl implements HomeService {
         return new HomeSnapshot(house, today(house),
                 tasks.findByHouseIdOrderByDueAscTitleAsc(house.id),
                 appliances.findByHouseIdOrderByName(house.id),
+                groupIcons.metadata(house.id),
                 records.findByHouseIdOrderByRecordedDescIdDesc(house.id),
                 history, roomList, paintList, utilityBills.findByHouseIdOrderByPeriodEndDescIdDesc(house.id));
     }

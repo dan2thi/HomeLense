@@ -2,6 +2,7 @@
 
 Choose **Add home** or **Add your first home**. In **The basics**, enter the address and year built. The address doubles as the home name unless you enter a nickname. The time zone defaults to America/Regina.
 
+* **Size (sq ft)** is the home size in square feet. If you entered square metres before the update, open **Manage** and replace the number manually. The update keeps the original number.
 * **Cover photo** accepts JPEG, PNG or WebP up to 15 MB. HomeLense crops the centre to 800 × 500 and stores a JPEG with the home. Use **Change photo** or **Remove** to update it.
 * **Property type** changes which questions appear. Townhouses skip lawn, mulch and irrigation. Condos and apartments also skip the pool, crawl space and exterior sections. Hidden details are excluded when you save.
 * **Lawn** and **Mulch** store service details for reference.
@@ -17,15 +18,17 @@ Use **Profile** to set a local name and **Notifications** to see the upcoming an
 
 Use the sun and moon buttons at the bottom of the sidebar to switch between light and dark mode. On narrow screens they appear beside the HomeLense logo. The browser remembers your choice.
 
-## Home overview and areas
+## Home overview and groups
 
-Open a home card to see its details, care score and tasks due within seven days or overdue. Use **Manage** to edit the home and **Search** to find an area, appliance or task. **Colors & paint** opens the room and paint catalog. **Utilities** opens the utility tracker. **Documents** opens Home records and files from service history.
+Open a home card to see its details, care score and tasks due within seven days or overdue. Use **Manage** to edit the home and **Search** to find a group, appliance or task. **Colors & paint** opens the room and paint catalog. **Utilities** opens the utility tracker. **Documents** opens Home records and files from service history.
 
-Select an area to see appliances with their tasks, followed by standalone tasks. Use **Add appliance** to register a device. Choose **Add task** on a device to link the new task to it, or use the button at the top and leave **Appliance** set to **None** for a standalone task. You can also type a custom area when adding an appliance or standalone task. Moving an appliance moves its linked tasks with it.
+Select a group to see appliances with their tasks, followed by standalone tasks. Use **Add appliance** to register a device. Choose **Add task** on a device to link the new task to it, or use the button at the top and leave **Appliance** set to **None** for a standalone task. You can also type a custom group when adding an appliance or standalone task. Moving an appliance moves its linked tasks with it.
 
-Select a task card in an area to open its dedicated page. Edit its details and save changes, or use **Log maintenance** above the task-specific history. The history lists the newest completion first. Use **Log work** on an area card to record a completion directly.
+Custom groups start with a tag icon. Hover over the tile or tab to it and select the pencil in the upper-right corner. On touch screens the pencil is always visible. Select **Choose icon**, pick a PNG or JPG up to 5 MB and select **Save icon**. Repeat to replace it. Renaming a group keeps its icon. Built-in groups always keep their original icons.
 
-Area task badges use the home's local date. **Overdue** (red) means the due date has passed. **Upcoming** (blue) covers today through 21 days from today, inclusive. **Completed** (green) includes tasks due later than that and finished one-time tasks. Logging work records an actual completion in the task's history. Use the area filters to see tasks in each group or find archived tasks.
+Select a task card in a group to open its dedicated page. Edit its details and save changes, or use **Log maintenance** above the task-specific history. The history lists the newest completion first. Use **Log work** on a task card to record a completion directly.
+
+Group task badges use the home's local date. **Overdue** (red) means the due date has passed. **Upcoming** (blue) covers today through 21 days from today, inclusive. **Completed** (green) includes tasks due later than that and finished one-time tasks. Logging work records an actual completion in the task's history. Use the group filters to see tasks in each group or find archived tasks.
 
 ## Colors & paint
 
@@ -57,7 +60,7 @@ Use **Log work** to enter a completion date, cost in CAD, time in minutes, perso
 
 ## Appliances and records
 
-The **Appliances** tab groups devices by area. Search or filter by area to narrow the list. Create an appliance and select **+ Task** on its card. Use the model, serial number, warranty date and notes for future service calls. Retiring a device leaves its jobs intact for review.
+The **Appliances** tab lists devices under each group. Search or filter by group to narrow the list. Create an appliance and select **+ Task** on its card. Use the model, serial number, warranty date and notes for future service calls. Retiring a device leaves its jobs intact for review.
 
 The calendar download contains a snapshot of the next date for each active job, with an alarm. Calendar clients handle imported reminders differently. The file does not update automatically, and repeated imports may produce duplicates.
 
