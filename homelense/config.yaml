@@ -2,6 +2,8 @@ name: HomeLense
 version: "0.5.0"
 slug: homelense
 description: Household maintenance planner, appliance register and service journal.
+url: https://github.com/dan2thi/HomeLense
+image: ghcr.io/dan2thi/homelense
 arch:
   - amd64
   - aarch64
@@ -14,8 +16,8 @@ panel_title: HomeLense
 options:
   DB_HOST: core-mariadb
   DB_PORT: 3306
-  DB_NAME: homelense
-  DB_USER: homelense
+  DB_NAME: homelensedb
+  DB_USER: homelense_user
   DB_PASSWORD: null
 schema:
   DB_HOST: str

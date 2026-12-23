@@ -6,7 +6,7 @@ HomeLense keeps a maintenance plan, appliance register, service history and docu
 
 - `frontend/` contains React, Vite, CSS and the REST client in `src/api.js`. The UI uses relative URLs so Home Assistant can host it under an Ingress prefix.
 - `backend/` contains the Java 21 Spring Boot application, Flyway migrations and existing Java tests. Maven copies the built React app from `frontend/dist` into the executable JAR.
-- `config.yaml` and `Dockerfile` package the application for Home Assistant. The final container runs Java only.
+- `repository.yaml`, `homelense/config.yaml`, and `Dockerfile` package the application for Home Assistant. The final container runs Java only.
 
 ## Build from the repository root
 
@@ -80,13 +80,20 @@ The base package is `com.dan.homelense`. Controllers translate HTTP requests and
 
 ## Home Assistant
 
-1. In the MariaDB app, add the `homelense` database, a dedicated user and rights for that database. Keep any existing Home Assistant databases, logins and grants intact.
-2. Place the project under the local apps share in a folder named `homelense`. The Dockerfile, config.yaml, frontend and backend must all be in that folder. The build downloads the Java and Node dependencies.
-3. Refresh the app store and install HomeLense. In the app configuration, set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`. The suggested internal hostname is `core-mariadb`. Verify it against the MariaDB app's network information.
-4. Start MariaDB first, then HomeLense. Check the log for the Flyway migration and a successful startup. Open the UI through Ingress. Add a home, restart the app and confirm that its records persist.
-5. Back up the MariaDB database as well as the HomeLense configuration. The app has no H2 fallback.
+1. After publishing a release, go to **Settings → Apps → Install app → Repositories** and add `https://github.com/dan2thi/HomeLense#home-assistant`. Install **HomeLense** from that repository.
+2. On the **Configuration** tab, enter the dedicated MariaDB credentials. The defaults are `core-mariadb` on port `3306`, database `homelensedb`, and user `homelense_user`. Change these if your MariaDB app uses different values. The database user needs schema and data privileges on the HomeLense database for Flyway and normal operation. Enter the password directly in Home Assistant.
+3. Start MariaDB first, then HomeLense. Check the HomeLense log for successful Flyway migrations, then open **Open Web UI**. Add a test home, restart HomeLense, and verify that the record persists.
+4. Include the MariaDB database and HomeLense configuration in your backups.
 
-The container reads Home Assistant options from `/data/options.json` and uses the MariaDB profile. Its internal HTTP port is 8099. There is no host port mapping. The Docker build and a live Home Assistant installation still need verification.
+The container reads Home Assistant options from `/data/options.json` and uses the MariaDB profile. Home Assistant Ingress serves the UI on internal port 8099. MariaDB stores the application data and uploads.
+
+### Prepare and release an update
+
+1. Update `version` in [homelense/config.yaml](homelense/config.yaml) to a new version on the default development branch. The [Home Assistant app workflow](.github/workflows/home-assistant.yml) tests the frontend and backend, then starts the built image against a disposable MariaDB database. The smoke test checks UI assets, home creation, and persistence across an app restart.
+2. From the default branch, run **Home Assistant app** in GitHub Actions with **Publish the tested version to GitHub Container Registry** checked. The publish job builds and pushes Linux amd64 and arm64 images under the manifest version. When publishing the first release, set the GHCR package to Public and verify the version can be pulled without GitHub credentials.
+3. After the image is available, advance the `home-assistant` branch to the exact tested release commit. Home Assistant follows that branch for available versions. Back up MariaDB before applying updates that change the schema.
+
+To run the container smoke test locally from a Bash shell with Docker, run `docker build -t homelense:smoke .` followed by `bash scripts/ci/smoke-container.sh homelense:smoke`.
 
 ## Before publishing
 

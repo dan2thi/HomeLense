@@ -39,7 +39,7 @@ Spring Boot 4.1.2 | embedded HTTP server on 8099
 - [frontend/package.json](frontend/package.json) and `package-lock.json` define a separate npm build. [Vite](frontend/vite.config.js) uses `base: './'` and emits `frontend/dist`. Maven copies that directory to classpath `static/` when processing resources. It never runs npm. A clean backend build with no `dist` can pass tests while serving no UI. An old `dist` can silently ship stale screens.
 - For fast UI iteration, Vite serves the client on loopback and proxies `/api` to `127.0.0.1:8099`. The packaged JAR serves both UI and API from one origin. Use relative browser URLs for scripts, fetches, images and downloads so the Home Assistant prefix survives.
 - [Dockerfile](Dockerfile) builds the UI with Node 24, packages the JAR with Maven and JDK 21, then runs only Java. [.dockerignore](.dockerignore) explicitly includes the required source paths. New assets outside them need review. Container packaging skips tests.
-- [config.yaml](config.yaml) declares Ingress on port 8099 for amd64 and aarch64. The container binds to `0.0.0.0`, sets `HOMELENSE_PEER=172.30.32.2`, activates MariaDB and imports Home Assistant options through `optional:file:/data/options.json[.yaml]`. There is no published host port in the manifest.
+- [repository.yaml](repository.yaml) makes the Git repository discoverable by Home Assistant. The [app manifest](homelense/config.yaml) declares a versioned GHCR image and Ingress on port 8099 for amd64 and aarch64. The container binds to `0.0.0.0`, sets `HOMELENSE_PEER=172.30.32.2`, activates MariaDB and imports Home Assistant options through `optional:file:/data/options.json[.yaml]`. There is no published host port in the manifest.
 
 ### Profiles and data lifetime
 
