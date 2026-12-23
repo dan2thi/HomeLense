@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { loadHomes, save } from './api'
 import { newHouse } from './calendar'
 import Icon from './Icon'
@@ -24,6 +24,14 @@ function profileLabel() {
 const tabs = ['Overview', 'Plan', 'Appliances']
 const overviewPages = ['Task', 'Paint', 'Utilities', 'Records']
 
+function savedTheme() {
+  try {
+    return localStorage.getItem('homelense.theme') === 'dark' ? 'dark' : 'light'
+  } catch {
+    return 'light'
+  }
+}
+
 export default function App() {
   const [homes, setHomes] = useState(null)
   const [page, setPage] = useState('Home')
@@ -32,6 +40,7 @@ export default function App() {
   const [houseId, setHouseId] = useState(null)
   const [editor, setEditor] = useState(null)
   const [profile, setProfile] = useState(profileLabel)
+  const [theme, setTheme] = useState(savedTheme)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -40,6 +49,14 @@ export default function App() {
   const overviewChild = overviewPages.includes(page)
   const inside = tabs.includes(page) || overviewChild
   const setup = page === 'Add' || page === 'Edit'
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('homelense.theme', theme)
+    } catch {
+      // The controls still work for this session when storage is blocked.
+    }
+  }, [theme])
   useEffect(() => {
     loadHomes()
       .then(setHomes)
@@ -138,6 +155,16 @@ export default function App() {
               </button>
             )
           })}
+        </div>
+        <div className="rail-theme" role="group" aria-label="Color theme">
+          <button type="button" aria-label="Light mode" title="Light mode"
+            aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>
+            <Icon name="sun" />
+          </button>
+          <button type="button" aria-label="Dark mode" title="Dark mode"
+            aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>
+            <Icon name="moon" />
+          </button>
         </div>
       </aside>
       <div className="workspace">

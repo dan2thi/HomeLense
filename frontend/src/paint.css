@@ -1,16 +1,16 @@
 .hd-property-link { text-align: left; width: 100%; font: inherit; }
-.hd-property-link:hover { border-color: #a3dcd5; }
+.hd-property-link:hover { border-color: light-dark(#a3dcd5, #506e6d); }
 .paint-tabs { display:flex; gap:8px; margin:0 0 18px; }
 .paint-tabs button { border:0; color:var(--muted); background:transparent; border-radius:10px; }
-.paint-tabs button[aria-pressed=true] { background:#e4f3ef; color:var(--green); }
+.paint-tabs button[aria-pressed=true] { background:light-dark(#e4f3ef, #203e3b); color:var(--green); }
 .paint-list { display:grid; gap:16px; }
 .paint-card, .paint-editor { padding:24px; }
 .paint-card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
 .paint-card-head p { margin:2px 0; }
 .paint-card-actions { display:flex; gap:5px; flex-shrink:0; }
 .paint-icon { display:grid; place-items:center; padding:8px; border:0; background:transparent; color:var(--muted); }
-.paint-danger { color:#b72836; }
-.paint-danger:hover { background:#ffeaeb; color:#b72836; }
+.paint-danger { color:var(--danger); }
+.paint-danger:hover { background:var(--danger-soft); color:var(--danger); }
 .paint-surface-list { margin:8px 0 14px; }
 .paint-surface-list > div { display:flex; justify-content:space-between; gap:14px; border-bottom:1px solid var(--line); padding:7px 0; font-size:14px; }
 .paint-surface-list > div > span:first-child { color:var(--muted); }

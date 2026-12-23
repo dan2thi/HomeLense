@@ -27,7 +27,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #f5f6f8;
+  background: var(--page);
   padding: 13px 0 18px;
   margin-bottom: 15px;
 }
@@ -50,7 +50,7 @@
   border: 0;
 }
 .house-form .hcard {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--line);
   padding: 24px;
   border-radius: 20px;
@@ -97,8 +97,8 @@
 .hcard .hfield input,
 .hcard select,
 .hcard textarea {
-  background: white;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid light-dark(#e5e7eb, #48606a);
   border-radius: 12px;
   font: 400 14px/20px 'Segoe UI', system-ui, sans-serif;
   height: 44px;
@@ -108,7 +108,7 @@
   height: 96px;
 }
 .house-form ::placeholder {
-  color: #8994a4;
+  color: light-dark(#8994a4, #aebdc8);
 }
 .hgrid {
   display: grid;
@@ -180,7 +180,7 @@
   padding: 3px;
   margin: 0;
   border: 0;
-  background: #e2e5ea;
+  background: light-dark(#e2e5ea, #56656e);
   cursor: pointer;
   transition: background 0.14s;
 }
@@ -190,12 +190,12 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #fff;
+  background: white;
   box-shadow: 0 1px 3px #0002;
   transition: transform 0.14s;
 }
 .htoggle input:checked {
-  background: var(--green);
+  background: var(--action);
 }
 .htoggle input:checked:before {
   transform: translateX(18px);
@@ -226,18 +226,18 @@
   justify-content: center;
   flex: 1;
   border-radius: 50px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid light-dark(#e5e7eb, #48606a);
   min-height: 36px;
   margin: 0;
   padding: 6px 15px;
   text-align: center;
-  color: #5a6577;
+  color: light-dark(#5a6577, #bac9d4);
   font-size: 13px;
   font-weight: 600;
   line-height: 18px;
 }
 .hradio span:hover {
-  background: #f5faf9;
+  background: light-dark(#f5faf9, #263e3d);
 }
 .hradio input:focus-visible + span {
   outline: 3px solid #68bcb1;
@@ -245,11 +245,11 @@
 }
 .pills input:checked + span {
   color: white;
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--action);
+  border-color: var(--action);
 }
 .segmented legend + div {
-  background: #f2f3f6;
+  background: light-dark(#f2f3f6, #283640);
   border-radius: 13px;
   padding: 4px;
   gap: 2px;
@@ -263,7 +263,7 @@
   padding: 6px 10px;
 }
 .segmented input:checked + span {
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   box-shadow: 0 1px 4px #16204314;
 }
@@ -273,7 +273,7 @@
   left: var(--rail);
   right: 0;
   z-index: 2;
-  background: #fff;
+  background: var(--surface);
   border-top: 1px solid var(--line);
   padding: 13px 24px calc(13px + env(safe-area-inset-bottom));
 }

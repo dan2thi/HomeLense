@@ -129,7 +129,7 @@ V1 inserts a placeholder home. `HomeServiceImpl.add` can reuse ID 1 only while i
 
 ### Navigation, home setup and dashboard
 
-`main.jsx` mounts `App` into `#root`. The selected `page`, `houseId`, `area`, `taskId` and `editor` live in React state. There is no URL router or persisted navigation. A hard reload returns to the dashboard. The left rail opens Home, Notifications or a Profile dialog. `homelense.display` in browser local storage holds only a display label. Notifications are computed in the browser from loaded tasks.
+`main.jsx` mounts `App` into `#root`. The selected `page`, `houseId`, `area`, `taskId` and `editor` live in React state. There is no URL router or persisted navigation. A hard reload returns to the dashboard. The left rail opens Home, Notifications or a Profile dialog and contains the theme controls. Browser local storage holds the display label in `homelense.display` and the color theme in `homelense.theme`. Notifications are computed in the browser from loaded tasks.
 
 The in-home tabs are Overview, Plan and Appliances. Overview renders `HomeDetails` and optionally `AreaDetails`. Task, Paint, Utilities and Home records are child pages under Overview. The Documents tile under Home Properties opens Home records. `Workspace` renders Plan, Appliances and Home records.
 
