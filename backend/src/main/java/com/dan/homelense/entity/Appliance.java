@@ -9,6 +9,7 @@ public class Appliance extends PerHouse {
     public String name, model, serial;
     @Column(nullable = false, length = 120) public String groupName;
     public LocalDate purchased, warranty;
-    @Column(length=1500) public String notes;
+    @Lob @Column(length = Integer.MAX_VALUE) public String notes;
+    @Lob @Column(length = Integer.MAX_VALUE) public String notesFormat;
     public boolean retired;
 }

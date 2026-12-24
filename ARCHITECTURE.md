@@ -2,7 +2,7 @@
 
 HomeLense is a shared household maintenance application for multiple homes. A React client reads a snapshot of each home and sends changes to a Spring Boot service. One relational database holds the business data and uploaded files. The application can run locally or inside Home Assistant Ingress.
 
-This document describes the implementation at schema version V9. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
+This document describes the implementation at schema version V11. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
 
 ## Where to start
 
@@ -123,7 +123,7 @@ Paths below are relative to `api/`. Always send explicit `houseId` for scoped re
 
 The [Flyway migrations](backend/src/main/resources/db/migration) define the database. V1 establishes the home, maintenance and record tables. V2 removes the former equipment field. V3 adds built-in name overrides, V4 seasonal scheduling, V5 multiple service attachments, V6 rooms and paint, and V7 utility bills. V8 renames the overrides table to `home_group_names` and the appliance, chore and service entry columns to `group_name`. It adds `group_icon` and renames the home attribute key `sizeM2` to `sizeSqFt` without changing the stored text. Hibernate validates the result at startup. Flyway clean is disabled. Large columns use `${largeText}` and `${largeBinary}` placeholders mapped to CLOB/BLOB on H2 and LONGTEXT/LONGBLOB on MariaDB.
 
-V9 adds `sample_task` for shared, unscheduled ideas. The [database ER diagram](DATABASE-ERD.md) shows each table's keys, foreign keys, and relationship cardinality.
+V9 adds `sample_task` for shared, unscheduled ideas. V10 permanently drops `chore.budget` and `chore.estimate`, widens `chore.notes` and adds nullable `chore.notes_format`. Actual costs and minutes belong to `service_entry`. V11 widens notes and adds the same optional formatting column on appliances and sample tasks. The [database ER diagram](DATABASE-ERD.md) shows each table's keys, foreign keys, and relationship cardinality.
 
 `PerHouse` supplies the scalar `houseId` for direct child entities. Parent IDs on files and mapping rows establish indirect ownership. Foreign keys alone do not enforce that two referenced objects belong to the same house. Services must check both sides of every link.
 
@@ -151,6 +151,7 @@ Dashboard counts use active chores. Overdue means `due < today`. Due soon includ
 - A chore has zero or one appliance. `TaskWriter` derives linked chore groups from the same-house appliance. `ApplianceServiceImpl` updates linked chores when the device moves. Retiring a device keeps its tasks. Standalone tasks use their own group.
 - Group pages show grouped devices first and standalone jobs below. `groups.js` distinguishes archived one-time tasks with a completion from other archived tasks. All includes active and completed jobs. The Archived filter appears when relevant.
 - A task card in a group opens `TaskPage`. Other entry points can still open the task dialog. Both reuse `TaskFields` and `taskPayload` from `Editor.jsx`. Task history filters by task ID and uses `HistoryRow` from `Workspace.jsx`, newest first.
+- Tasks, appliances and sample tasks use the shared `RichNotes` field and ProseMirror schema. `notes` holds searchable text up to 10,000 UTF-16 units. Plain notes use null for `notesFormat`. Inline styles use a digit per unit combining bold (1), italic (2) and underline (4). Lists and links use a JSON string with optional `marks`, `lists` (one character per line for plain, bullet, numbered or continuation), and `links` (ordered ranges with an exclusive end and a web URL). `FormattedNotes` validates the metadata. Previews render through the same schema.
 
 ### Sample Tasks
 

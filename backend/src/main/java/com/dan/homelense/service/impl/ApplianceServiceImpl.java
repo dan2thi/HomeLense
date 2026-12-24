@@ -40,7 +40,9 @@ public class ApplianceServiceImpl implements ApplianceService {
         }
         appliance.model = field(input.model(), 120, false);
         appliance.serial = field(input.serial(), 120, false);
-        appliance.notes = notes(input.notes());
+        var notes = FormattedNotes.validate(input.notes(), input.notesFormat());
+        appliance.notes = notes.text();
+        appliance.notesFormat = notes.format();
         appliance.purchased = input.purchased() == null ? null : valid(input.purchased());
         appliance.warranty = input.warranty() == null ? null : valid(input.warranty());
         check(appliance.warranty == null || appliance.purchased == null

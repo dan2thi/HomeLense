@@ -55,7 +55,7 @@ class SampleTaskTest {
 
         write(mvc, path, """
                 {"id":%d,"revision":%d,"title":"Rejected edit","notes":"%s"}
-                """.formatted(original.id, original.revision, "x".repeat(1501))).andExpect(status().isBadRequest());
+                """.formatted(original.id, original.revision, "x".repeat(10001))).andExpect(status().isBadRequest());
         mvc.perform(get(path)).andExpect(jsonPath("$[0].title").value("Inspect eaves"))
                 .andExpect(jsonPath("$[0].revision").value(original.revision));
 

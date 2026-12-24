@@ -1,5 +1,6 @@
 import { Dialog } from './Editor'
 import Icon from './Icon'
+import { RichNotes, NotesPreview } from './RichNotes'
 
 export default function SampleTasks({ tasks, edit, busy, loading }) {
   return (
@@ -19,7 +20,7 @@ export default function SampleTasks({ tasks, edit, busy, loading }) {
             <article className="row" key={task.id}>
               <div className="grow">
                 <h2>{task.title}</h2>
-                {task.notes && <p className="note">{task.notes}</p>}
+                <NotesPreview item={task} />
               </div>
               <div className="actions">
                 <button disabled={busy} onClick={() => edit('sampleTask', task)}
@@ -53,10 +54,7 @@ export function SampleTaskDialog({ type, item, submit, ...dialog }) {
           Task
           <input name="title" maxLength={120} defaultValue={item.title} required />
         </label>
-        <label className="wide">
-          Notes (optional)
-          <textarea name="notes" maxLength={1500} defaultValue={item.notes} />
-        </label>
+        <RichNotes item={item} busy={dialog.busy} />
       </div>
     </Dialog>
   )

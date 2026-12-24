@@ -3,16 +3,10 @@ import { fmt, money, repeat } from './calendar'
 import { buildGroups } from './groups'
 import Icon from './Icon'
 import Plan from './Plan'
+import { NotesPreview } from './RichNotes'
 
 function TaskRow({ task: t, data, edit, appliance }) {
   const late = t.due < data.today && !t.archived
-  const meta = [
-    t.approach,
-    t.budget == null ? '' : money(t.budget) + ' planned',
-    t.estimate == null ? '' : t.estimate + ' min',
-  ]
-    .filter(Boolean)
-    .join(' · ')
   return (
     <div className="row">
       <div className="date">
@@ -28,7 +22,7 @@ function TaskRow({ task: t, data, edit, appliance }) {
         <small>
           {repeat(t)} · Last done {fmt(t.lastDone)}
         </small>
-        <small>{meta}</small>
+        {t.approach && <small>{t.approach}</small>}
       </div>
       <div className="actions">
         {t.projection ? (
@@ -113,7 +107,7 @@ function Device({ item: a, data, edit }) {
         <br />
         Last service · {fmt(last?.done)}
       </p>
-      <p className="note space">{a.notes}</p>
+      <NotesPreview item={a} className="space" />
       <div className="actions">
         <button onClick={() => edit('appliance', a)}>Edit</button>
         <button onClick={() => edit('task', { groupName: a.groupName, applianceId: a.id })}>+ Task</button>

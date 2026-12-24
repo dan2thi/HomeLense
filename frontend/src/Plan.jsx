@@ -1,4 +1,4 @@
-import { fmt, forecast, overview, money, nextMonth, reminders } from './calendar'
+import { fmt, forecast, overview, nextMonth, reminders } from './calendar'
 
 function Stat({ label, value, hint, late }) {
   return (
@@ -20,7 +20,6 @@ export default function Plan({ data, month, setMonth, taskRow, historyRow }) {
   const jobs = schedule.filter((t) => t.due.startsWith(month) && (!now || t.due >= data.today))
   const logged = data.entries.filter((e) => e.done.startsWith(month))
   const label = fmt(month + '-01', { month: 'long', year: 'numeric' })
-  const total = (field) => jobs.reduce((v, t) => v + (t[field] || 0), 0)
   return (
     <>
       <section className="hero">
@@ -56,11 +55,6 @@ export default function Plan({ data, month, setMonth, taskRow, historyRow }) {
         Projected repeats assume you complete each job on time and catch up on overdue work today.
         Logging work updates this forecast.
       </p>
-      {jobs.some((t) => t.budget != null || t.estimate != null) && (
-        <p className="hint">
-          Scheduled work · {money(total('budget'))} budgeted · {total('estimate')} min estimated
-        </p>
-      )}
       {now && late.length > 0 && (
         <>
           <h3 className="sub late">Overdue · {late.length}</h3>

@@ -48,6 +48,14 @@ Open **Sample Tasks** in the sidebar to keep a shared list of maintenance ideas 
 
 Sample tasks stay in this list without a home or a due date. When you’re ready to schedule an idea, open the relevant home and add a task in its maintenance group.
 
+## Formatting notes
+
+Tasks, sample tasks and appliances share the same **Notes** editor. Select text and choose **B**, **I** or **U** for bold, italic or underline. Choose the bulleted or numbered list button to format one or more lines. Press Enter for another item and Enter again on an empty item to finish the list.
+
+Select text and choose **Link** to attach a web address, or place the cursor where you want a new link and enter an optional label. Use HTTP or HTTPS. Place the cursor in a link and choose **Link** again to open, edit or remove it. Links in saved previews open in a new tab.
+
+Use Ctrl+B, Ctrl+I, Ctrl+U or Ctrl+K for the corresponding text and link commands (Command on a Mac). Notes support up to 10,000 characters. Drag the bottom edge to resize the editor.
+
 ## Plan and log work
 
 In **Add task** or **Edit task**, select the months when work can be done under **Seasonal window**. Leave every month unselected for year-round work. HomeLense calculates the repeat date first, then moves an off-season date to the next selected month, keeping the day when possible. For monthly work from June through August scheduled from completion, logging August 15 makes the next due date June 15 of the following year. You can only log work dated within the selected months.

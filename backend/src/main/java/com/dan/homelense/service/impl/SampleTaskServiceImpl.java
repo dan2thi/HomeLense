@@ -29,7 +29,10 @@ public class SampleTaskServiceImpl implements SampleTaskService {
     public void save(SampleTaskRequest input) {
         SampleTask task = input.id() == null ? new SampleTask() : forChange(input.id(), input.revision());
         task.title = Rules.name(input.title());
-        task.notes = Rules.notes(input.notes());
+        String text = input.notesFormat() == null && input.notes() != null ? input.notes().strip() : input.notes();
+        var notes = FormattedNotes.validate(text, input.notesFormat());
+        task.notes = notes.text();
+        task.notesFormat = notes.format();
         tasks.save(task);
     }
 

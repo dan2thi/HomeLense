@@ -51,7 +51,8 @@ class PlannerTest {
         assertEquals(c.due.plusDays(14),c.after(c.due));
     }
     @Test void saveCompleteUndo() throws Exception {
-        TaskRequest c = new TaskRequest(null, "Filter", "Basement", LocalDate.parse("2024-01-31"), "months", 1, "floating", null, null, null, null, null, false, null);
+        TaskRequest c = new TaskRequest(null, "Filter", "Basement", LocalDate.parse("2024-01-31"),
+                "months", 1, "floating", null, null, null, null, false, null);
         tasks.save(1,0,c);
         var task=homes.state(1).tasks().getFirst();
         assertThrows(ResponseStatusException.class,()->tasks.save(1,0,c));

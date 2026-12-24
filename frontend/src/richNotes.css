@@ -1,0 +1,87 @@
+.rich-notes {
+  min-width: 0;
+}
+.rich-notes > span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.notes-box {
+  margin-top: 5px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.notes-box:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+.notes-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--subtle);
+}
+.notes-tools button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 16px;
+}
+.notes-tools button:hover { background: var(--accent-hover); }
+.notes-tools button[aria-pressed=true] {
+  color: var(--green);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-edge);
+}
+.notes-tools [aria-label=Bold] { font-weight: 800; }
+.notes-tools [aria-label=Italic] { font-family: Georgia, serif; font-style: italic; }
+.notes-tools [aria-label=Underline] { text-decoration: underline; }
+.rich-notes .ProseMirror {
+  padding: 12px;
+  height: 16rem;
+  min-height: 10rem;
+  overflow: auto;
+  resize: vertical;
+  outline: none;
+  overflow-wrap: anywhere;
+  font: 16px/1.55 system-ui, sans-serif;
+  color: var(--ink);
+}
+.rich-notes .ProseMirror p {
+  color: inherit;
+  font: inherit;
+  margin: 0;
+}
+.rich-notes .ProseMirror b { font-weight: 700; }
+.rich-notes .ProseMirror :is(ol, ul),
+.notes-preview :is(ol, ul) {
+  margin: 0;
+  padding-inline-start: 2em;
+}
+.notes-preview p {
+  min-height: 1.5em;
+  margin: 0;
+  color: inherit;
+}
+.notes-preview {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.notes-preview a,
+.rich-notes .ProseMirror a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 400px) {
+  .notes-tools { padding-inline: 4px; gap: 1px; }
+  .notes-tools button { width: 31px; }
+}

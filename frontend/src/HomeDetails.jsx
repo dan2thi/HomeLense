@@ -155,7 +155,7 @@ function Job({task:t, today, edit, group, openTask}) {
       <span className={'hd-pill task-' + state.toLowerCase()}>{state}</span>
     </div>
     <div className="hd-row hd-job-foot">
-      <small>{[t.approach, t.estimate != null && t.estimate + ' min'].filter(Boolean).join(' · ')}</small>
+      <small>{t.approach}</small>
       {!t.archived && <button onClick={() => edit('complete',t)}>Log work</button>}
     </div>
   </div>

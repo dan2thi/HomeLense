@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import DatePicker from './DatePicker'
 import AttachmentPicker from './AttachmentPicker'
+import { RichNotes, NotesPreview } from './RichNotes'
 import { groupNames } from './groups'
 import { addDays, fmt, repeat, inSeason, monthLabels, rollForward } from './calendar'
 
@@ -144,7 +145,7 @@ function SeasonWindow({ mask, change, due }) {
   )
 }
 
-export function TaskFields({ item: t, data }) {
+export function TaskFields({ item: t, data, busy }) {
   const [mask, setMask] = useState(t.seasonMask ?? 0)
   const [due, setDue] = useState(t.due || data.today)
   const [deviceId, setDeviceId] = useState(t.applianceId)
@@ -197,23 +198,14 @@ export function TaskFields({ item: t, data }) {
           options={['Undecided', 'DIY', 'Professional']}
           value={t.approach}
         />
-        <Cost name="budget" label="Budget (CAD)" value={t.budget} />
-        <Field
-          name="estimate"
-          type="number"
-          min={0}
-          max={525600}
-          label="Estimated minutes"
-          value={t.estimate}
-        />
-        <Notes item={t} />
+        <RichNotes item={t} busy={busy} />
         <Flag name="archived" item={t} label="Archive task and keep its history" />
       </div>
       <p className="space">Choose “once” for a single job. Last done · {fmt(t.lastDone)}</p>
     </>
   )
 }
-function ApplianceFields({ item, data }) {
+function ApplianceFields({ item, data, busy }) {
   return (
     <div className="grid">
       <Field name="name" label="Appliance" value={item.name} required />
@@ -222,7 +214,7 @@ function ApplianceFields({ item, data }) {
       <Field name="serial" label="Serial number" value={item.serial} />
       <DatePicker today={data.today} name="purchased" label="Purchased" value={item.purchased} />
       <DatePicker today={data.today} name="warranty" label="Warranty ends" value={item.warranty} />
-      <Notes item={item} />
+      <RichNotes item={item} busy={busy} />
       <Flag name="retired" item={item} label="Retired (review linked tasks separately)" />
     </div>
   )
@@ -231,7 +223,7 @@ function LogFields({ item: t, data, files, setFiles, busy }) {
   return (
     <>
       <h3>{t.title}</h3>
-      <p className="note">{t.notes}</p>
+      <NotesPreview item={t} />
       <p className="hint">
         Due {fmt(t.due)} · {repeat(t)} · Last done {fmt(t.lastDone)}
       </p>
@@ -318,7 +310,7 @@ const editors = {
 }
 export function taskPayload(fd, item) {
   const payload = { ...Object.fromEntries(fd), id: item.id }
-  for (const key of ['budget', 'estimate', 'intervalCount', 'applianceId', 'seasonMask'])
+  for (const key of ['intervalCount', 'applianceId', 'seasonMask'])
     payload[key] = payload[key] === '' ? null : Number(payload[key])
   payload.due = rollForward(payload.due, payload.seasonMask)
   payload.archived = fd.has('archived')
