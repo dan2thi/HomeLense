@@ -42,6 +42,12 @@ Open **Utilities** under Home Properties, then select Electricity, Gas or Water.
 
 Electricity shows usage in kWh and period cost including electrical charges, surcharges and taxes, not previous balances. Gas shows usage in cubic metres only (equalized payment installments are ignored). Water shows usage in cubic metres (original cubic feet retained) and grouped costs for water plus water service charge, sewer plus sewer service charge, and infrastructure. Stormwater, recycling and waste charges are excluded. Select the year based on each period's end date; unrecorded periods are not plotted. Bill history allows editing, deleting and downloading the original PDF.
 
+## Sample Tasks
+
+Open **Sample Tasks** in the sidebar to keep a shared list of maintenance ideas for any home. Choose **Add sample task**, enter a title and optional notes, then save. Use **Edit** to update an idea or **Delete** to remove it.
+
+Sample tasks stay in this list without a home or a due date. When you’re ready to schedule an idea, open the relevant home and add a task in its maintenance group.
+
 ## Plan and log work
 
 In **Add task** or **Edit task**, select the months when work can be done under **Seasonal window**. Leave every month unselected for year-round work. HomeLense calculates the repeat date first, then moves an off-season date to the next selected month, keeping the day when possible. For monthly work from June through August scheduled from completion, logging August 15 makes the next due date June 15 of the following year. You can only log work dated within the selected months.

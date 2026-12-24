@@ -5,10 +5,16 @@ export async function loadHomes() {
   return response.json()
 }
 
+export async function loadSampleTasks(signal) {
+  const response = await fetch('api/sample-tasks', { cache: 'no-store', signal })
+  if (!response.ok) throw Error('Cannot load sample tasks. Check the server and refresh.')
+  return response.json()
+}
+
 export async function save(path, body, home) {
   const deleting = path === 'deleteHome'
   const query =
-    path === 'homes' ? '' : '?' + new URLSearchParams({ houseId: home.id, rev: home.revision })
+    path === 'homes' || !home ? '' : '?' + new URLSearchParams({ houseId: home.id, rev: home.revision })
   const multipart = body instanceof FormData
   if (multipart) {
     const files = [...body.getAll('file'), ...body.getAll('attachments'), ...body.getAll('photos')].filter(file => file instanceof File)

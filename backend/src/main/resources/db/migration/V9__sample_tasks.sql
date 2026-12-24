@@ -1,0 +1,6 @@
+CREATE TABLE sample_task (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    revision BIGINT NOT NULL DEFAULT 0,
+    title VARCHAR(120) NOT NULL,
+    notes VARCHAR(1500) NOT NULL
+);

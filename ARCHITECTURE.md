@@ -2,7 +2,7 @@
 
 HomeLense is a shared household maintenance application for multiple homes. A React client reads a snapshot of each home and sends changes to a Spring Boot service. One relational database holds the business data and uploaded files. The application can run locally or inside Home Assistant Ingress.
 
-This document describes the implementation at schema version V8. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
+This document describes the implementation at schema version V9. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
 
 ## Where to start
 
@@ -12,6 +12,7 @@ This document describes the implementation at schema version V8. Use [AGENTS.md]
 | Dashboard, home management, property questions | `Dashboard.jsx`, `HomeForm.jsx`, `property.js`, `calendar.js` | `HomeController`, `Profile`, `HomeServiceImpl`, `House` |
 | Overview, groups, devices | `HomeDetails.jsx`, `groups.js`, `Workspace.jsx`, `Editor.jsx` | `HomeServiceImpl.renameGroup`, `ApplianceServiceImpl`, `TaskWriter` |
 | Task editing, history, scheduling | `TaskPage.jsx`, `Editor.jsx`, `Plan.jsx`, `calendar.js`, `Workspace.jsx` | `TaskController`, `TaskServiceImpl`, `Chore`, `ServiceEntry` |
+| Sample Tasks | `SampleTasks.jsx`, `App.jsx`, `api.js` | `SampleTaskController`, `SampleTaskServiceImpl`, `SampleTask` |
 | Documents and older record types | `Workspace.jsx`, `Editor.jsx` | `RecordServiceImpl`, `HomeRecord`, `RecordFile` |
 | Rooms, paint finishes and photos | `PaintPage.jsx`, `paint.css` | `PaintServiceImpl`, `PaintRoom`, `Paint`, `RoomColor`, `PaintPhoto` |
 | Bill import, review and charts | `UtilityPage.jsx`, `utilities.js`, `utilities.css` | `UtilityBillServiceImpl`, `service/utility/`, `UtilityBill`, `UtilityBillFile` |
@@ -93,7 +94,7 @@ The client loads all configured homes together, with no pagination or background
 
 ### HTTP reference
 
-Paths below are relative to `api/`. Always send explicit `houseId` for scoped reads and writes, even where older controllers default to 1. All existing-home mutations require `rev`. Home deletion takes the home ID in the path. Preview takes only `houseId` and a file. Save DTOs generally use an omitted or null `id` to create and an existing ID to edit. See [controllers](backend/src/main/java/com/dan/homelense/controller) and [DTOs](backend/src/main/java/com/dan/homelense/dto) for binding details.
+Paths below are relative to `api/`. Always send explicit `houseId` for scoped reads and writes, even where older controllers default to 1. All existing-home mutations require `rev`. Home deletion takes the home ID in the path. Preview takes only `houseId` and a file. Sample Tasks uses a shared endpoint with revisions on each item. Save DTOs generally use an omitted or null `id` to create and an existing ID to edit. See [controllers](backend/src/main/java/com/dan/homelense/controller) and [DTOs](backend/src/main/java/com/dan/homelense/dto) for binding details.
 
 | Method and path | Body or result |
 | --- | --- |
@@ -104,6 +105,8 @@ Paths below are relative to `api/`. Always send explicit `houseId` for scoped re
 | `POST home/group/icon` | Multipart `groupName` and one `file` for a custom group |
 | `GET home/group/icon/{id}` | PNG thumbnail scoped by `houseId` |
 | `POST appliance`, `POST task` | JSON `ApplianceRequest` or `TaskRequest` |
+| `GET sample-tasks`, `POST sample-tasks` | Shared list or JSON `SampleTaskRequest`. Edits include the sample task's `revision`. |
+| `POST sample-tasks/{id}/delete` | JSON `{revision}` for the sample task |
 | `POST complete/{taskId}` | Multipart `Completion` with optional repeated `attachments` and legacy `file` |
 | `POST undo/{entryId}` | Latest completion for the task only. The ID identifies the service entry. |
 | `GET files/{entryId}`, `GET files/{entryId}/{attachmentId}` | Legacy receipt or individual service attachment |
@@ -120,7 +123,7 @@ Paths below are relative to `api/`. Always send explicit `houseId` for scoped re
 
 The [Flyway migrations](backend/src/main/resources/db/migration) define the database. V1 establishes the home, maintenance and record tables. V2 removes the former equipment field. V3 adds built-in name overrides, V4 seasonal scheduling, V5 multiple service attachments, V6 rooms and paint, and V7 utility bills. V8 renames the overrides table to `home_group_names` and the appliance, chore and service entry columns to `group_name`. It adds `group_icon` and renames the home attribute key `sizeM2` to `sizeSqFt` without changing the stored text. Hibernate validates the result at startup. Flyway clean is disabled. Large columns use `${largeText}` and `${largeBinary}` placeholders mapped to CLOB/BLOB on H2 and LONGTEXT/LONGBLOB on MariaDB.
 
-The [database ER diagram](DATABASE-ERD.md) shows each table's keys, foreign keys, and relationship cardinality.
+V9 adds `sample_task` for shared, unscheduled ideas. The [database ER diagram](DATABASE-ERD.md) shows each table's keys, foreign keys, and relationship cardinality.
 
 `PerHouse` supplies the scalar `houseId` for direct child entities. Parent IDs on files and mapping rows establish indirect ownership. Foreign keys alone do not enforce that two referenced objects belong to the same house. Services must check both sides of every link.
 
@@ -132,7 +135,7 @@ V1 inserts a placeholder home. `HomeServiceImpl.add` can reuse ID 1 only while i
 
 ### Navigation, home setup and dashboard
 
-`main.jsx` mounts `App` into `#root`. The selected `page`, `houseId`, `group`, `taskId` and `editor` live in React state. There is no URL router or persisted navigation. A hard reload returns to the dashboard. The left rail opens Home, Notifications or a Profile dialog and contains the theme controls. Browser local storage holds the display label in `homelense.display` and the color theme in `homelense.theme`. Notifications are computed in the browser from loaded tasks.
+`main.jsx` mounts `App` into `#root`. The selected `page`, `houseId`, `group`, `taskId` and `editor` live in React state. There is no URL router or persisted navigation. A hard reload returns to the dashboard. The left rail opens Home, Notifications, Sample Tasks or a Profile dialog and contains the theme controls. Browser local storage holds the display label in `homelense.display` and the color theme in `homelense.theme`. Notifications are computed in the browser from loaded tasks.
 
 The in-home tabs are Overview, Plan and Appliances. Overview renders `HomeDetails` and optionally `GroupDetails`. Task, Paint, Utilities and Home records are child pages under Overview. The Documents tile under Home Properties opens Home records. `Workspace` renders Plan, Appliances and Home records.
 
@@ -148,6 +151,10 @@ Dashboard counts use active chores. Overdue means `due < today`. Due soon includ
 - A chore has zero or one appliance. `TaskWriter` derives linked chore groups from the same-house appliance. `ApplianceServiceImpl` updates linked chores when the device moves. Retiring a device keeps its tasks. Standalone tasks use their own group.
 - Group pages show grouped devices first and standalone jobs below. `groups.js` distinguishes archived one-time tasks with a completion from other archived tasks. All includes active and completed jobs. The Archived filter appears when relevant.
 - A task card in a group opens `TaskPage`. Other entry points can still open the task dialog. Both reuse `TaskFields` and `taskPayload` from `Editor.jsx`. Task history filters by task ID and uses `HistoryRow` from `Workspace.jsx`, newest first.
+
+### Sample Tasks
+
+Sample tasks store a title and optional notes before an idea is scheduled for a home. The sidebar page loads the shared list separately, ordered by title and ID. Edits and deletes lock the sample row and check its revision. The list is available before home setup, stays outside plans and notifications, and survives individual home deletion.
 
 ### Scheduling, completion and undo
 

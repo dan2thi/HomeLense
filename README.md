@@ -65,7 +65,7 @@ Flyway creates the schema from `backend/src/main/resources/db/migration/V1__crea
 
 ### Reset HomeLense data
 
-[scripts/db/reset-data.sql](scripts/db/reset-data.sql) works with both H2 and MariaDB. It permanently deletes every home's data and uploaded files from the selected database. It preserves the schema, Flyway migration history, and generated ID counters. After the reset, the dashboard is empty and you can add a new home.
+[scripts/db/reset-data.sql](scripts/db/reset-data.sql) works with both H2 and MariaDB. It permanently deletes every home's data, uploaded files, and the shared Sample Tasks list from the selected database. It preserves the schema, Flyway migration history, and generated ID counters. After the reset, the dashboard is empty and you can add a new home.
 
 Stop HomeLense and back up the database first. In IntelliJ's Database tool window or another SQL client, connect to the intended HomeLense database and select its schema. For local H2, check that the connection points to `data/homelense-dev.mv.db`. Run the whole SQL file on one connection with execution set to stop on the first error. If a statement fails before `COMMIT`, run `ROLLBACK` on the same connection. Disconnect the H2 client before restarting HomeLense.
 
