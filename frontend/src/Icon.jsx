@@ -25,6 +25,7 @@ const icons = {
       <path d="M3 21q0-7 9-7t9 7z" />
     </>
   ),
+  checklist: <path d="M9 6h11M9 12h11M9 18h11M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2" />,
   plus: (
     <>
       <path d="M5 12h14M12 5v14" />

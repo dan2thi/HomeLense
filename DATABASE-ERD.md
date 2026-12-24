@@ -1,6 +1,6 @@
 # HomeLense database ER diagram
 
-The diagram covers all 17 application tables defined by [Flyway migrations V1–V8](backend/src/main/resources/db/migration). It shows primary keys, foreign keys, and selected columns. Flyway maintains its own schema history table.
+The diagram covers all 18 application tables defined by [Flyway migrations V1–V9](backend/src/main/resources/db/migration). It shows primary keys, foreign keys, and selected columns. Flyway maintains its own schema history table.
 
 ```mermaid
 erDiagram
@@ -65,6 +65,12 @@ erDiagram
         string group_name
         date due
         integer season_mask
+    }
+    sample_task {
+        bigint id PK
+        bigint revision
+        string title
+        string notes
     }
     service_entry {
         bigint id PK

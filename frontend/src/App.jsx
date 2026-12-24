@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { loadHomes, save } from './api'
+import { loadHomes, loadSampleTasks, save } from './api'
 import { newHouse } from './calendar'
 import Icon from './Icon'
 import logo from './assets/logo.png'
@@ -11,6 +11,7 @@ import HomeDetails from './HomeDetails'
 import TaskPage from './TaskPage'
 import PaintPage from './PaintPage'
 import UtilityPage from './UtilityPage'
+import SampleTasks, { SampleTaskDialog } from './SampleTasks'
 import { Editor, Dialog } from './Editor'
 
 function profileLabel() {
@@ -34,6 +35,9 @@ function savedTheme() {
 
 export default function App() {
   const [homes, setHomes] = useState(null)
+  const [homeLoadError, setHomeLoadError] = useState('')
+  const [sampleTasks, setSampleTasks] = useState(null)
+  const [sampleLoadError, setSampleLoadError] = useState('')
   const [page, setPage] = useState('Home')
   const [group, setGroup] = useState(null)
   const [taskId, setTaskId] = useState(null)
@@ -49,6 +53,8 @@ export default function App() {
   const overviewChild = overviewPages.includes(page)
   const inside = tabs.includes(page) || overviewChild
   const setup = page === 'Add' || page === 'Edit'
+  const samples = page === 'Sample Tasks'
+  const pageError = error || (samples ? sampleLoadError : homeLoadError)
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
     try {
@@ -60,8 +66,18 @@ export default function App() {
   useEffect(() => {
     loadHomes()
       .then(setHomes)
-      .catch((err) => setError(err.message))
+      .catch((err) => setHomeLoadError(err.message))
   }, [])
+  useEffect(() => {
+    if (!samples) return
+    const controller = new AbortController()
+    loadSampleTasks(controller.signal)
+      .then(setSampleTasks)
+      .catch(err => {
+        if (!controller.signal.aborted) setSampleLoadError(err.message)
+      })
+    return () => controller.abort()
+  }, [samples])
   useEffect(() => {
     if (notice) {
       const timer = setTimeout(() => setNotice(''), 4000)
@@ -71,6 +87,10 @@ export default function App() {
 
   function go(target, selectedGroup = null) {
     setError('')
+    if (target === 'Sample Tasks' && !samples) {
+      setSampleTasks(null)
+      setSampleLoadError('')
+    }
     setGroup(selectedGroup)
     setPage(target)
     window.scrollTo(0, 0)
@@ -99,7 +119,19 @@ export default function App() {
     setBusy(true)
     setError('')
     try {
-      await save(path, body, data?.home)
+      const sampleWrite = path === 'sample-tasks' || path.startsWith('sample-tasks/')
+      await save(path, body, sampleWrite ? null : data?.home)
+      if (sampleWrite) {
+        const updated = await loadSampleTasks().catch(() => null)
+        close()
+        setSampleTasks(updated)
+        if (updated) {
+          setNotice(path.endsWith('/delete') ? 'Sample task deleted' : 'Sample task saved')
+        } else {
+          setSampleLoadError('Change saved. Refresh to see the updated sample tasks.')
+        }
+        return true
+      }
       const updated = await loadHomes().catch(() => null)
       close()
       if (path === 'deleteHome') {
@@ -141,8 +173,9 @@ export default function App() {
             ['Home', 'home'],
             ['Notifications', 'bell'],
             ['Profile', 'user'],
+            ['Sample Tasks', 'checklist'],
           ].map(([text, icon]) => {
-            const active = (page === 'Notifications' ? 'Notifications' : 'Home') === text
+            const active = (['Notifications', 'Sample Tasks'].includes(page) ? page : 'Home') === text
             return (
               <button
                 key={text}
@@ -194,11 +227,13 @@ export default function App() {
         >
           {!editor && !setup && page !== 'Task' && page !== 'Paint' && page !== 'Utilities' && (
             <div role="alert" className="error">
-              {error}
+              {pageError}
             </div>
           )}
-          {!homes ? (
-            !error && 'Loading homes…'
+          {samples ? (
+            <SampleTasks tasks={sampleTasks} edit={edit} busy={busy} loading={!sampleTasks && !pageError} />
+          ) : !homes ? (
+            !pageError && 'Loading homes…'
           ) : setup ? (
             <HomeForm
               data={page === 'Add' ? draft : data}
@@ -252,6 +287,8 @@ export default function App() {
           </label>
           <p className="space">This name is saved in this browser.</p>
         </Dialog>
+      ) : editor?.type === 'sampleTask' || editor?.type === 'deleteSampleTask' ? (
+        <SampleTaskDialog {...editor} {...dialogProps} />
       ) : (
         editor && <Editor {...editor} {...dialogProps} data={data} clearError={() => setError('')} />
       )}

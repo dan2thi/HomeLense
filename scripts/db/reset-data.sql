@@ -17,6 +17,7 @@ DELETE FROM room_color;
 -- Service history can point to both chores and appliances.
 DELETE FROM service_entry;
 DELETE FROM chore;
+DELETE FROM sample_task;
 DELETE FROM appliance;
 DELETE FROM home_record;
 DELETE FROM utility_bill;
