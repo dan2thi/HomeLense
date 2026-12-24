@@ -53,6 +53,8 @@ For frontend development, run `npm --prefix frontend run dev` in another termina
 
 ## Database profiles
 
+**Upgrading to V10** permanently removes saved task budgets and estimated minutes on startup. It preserves existing task notes and recorded maintenance costs and time. Back up the database before upgrading if you need the old estimates.
+
 | Spring profile | Purpose | Data lifetime |
 | --- | --- | --- |
 | `mariadb` | Default and Home Assistant | Persistent MariaDB database |

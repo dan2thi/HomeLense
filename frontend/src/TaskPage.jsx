@@ -34,7 +34,7 @@ export default function TaskPage({ data, taskId, group, go, edit, busy, error, s
             if (!busy) submit('task', taskPayload(new FormData(event.currentTarget), task))
           }}>
           <fieldset disabled={busy} className="task-fields">
-            <TaskFields item={task} data={data}/>
+            <TaskFields item={task} data={data} busy={busy}/>
             {error && <div className="error" role="alert">{error}</div>}
             <div className="actions space">
               <button className="primary">Save changes</button>

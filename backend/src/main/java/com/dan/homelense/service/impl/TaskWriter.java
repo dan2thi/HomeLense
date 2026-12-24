@@ -33,9 +33,9 @@ final class TaskWriter {
         task.title = name(input.title());
         String previousGroup = task.groupName;
         task.groupName = groupName;
-        task.notes = notes(input.notes());
-        task.budget = amount(input.budget());
-        task.estimate = duration(input.estimate());
+        var notes = FormattedNotes.validate(input.notes(), input.notesFormat());
+        task.notes = notes.text();
+        task.notesFormat = notes.format();
         task.approach = field(input.approach(), 40, false);
         if (input.seasonMask() != null) {
             check(input.seasonMask() >= 0 && input.seasonMask() <= 0xfff, "Invalid seasonal window.");

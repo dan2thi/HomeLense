@@ -26,6 +26,9 @@ const icons = {
     </>
   ),
   checklist: <path d="M9 6h11M9 12h11M9 18h11M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2" />,
+  bullets: <path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1" strokeWidth="2.4" />,
+  numbers: <path d="M10 6h11M10 17h11M3 4l2-1v6M3 9h4M3 15a2 2 0 1 1 4 0c0 2-4 3-4 5h4" />,
+  link: <path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7L11 5.5M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l2-2" />,
   plus: (
     <>
       <path d="M5 12h14M12 5v14" />

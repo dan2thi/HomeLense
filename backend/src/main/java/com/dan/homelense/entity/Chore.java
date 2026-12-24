@@ -1,7 +1,6 @@
 package com.dan.homelense.entity;
 
 import jakarta.persistence.*;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
@@ -15,13 +14,12 @@ public class Chore extends PerHouse {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) public Long id;
     public String title, unitName, timing, approach;
     @Column(nullable = false, length = 120) public String groupName;
-    @Column(precision = 12, scale = 2) public BigDecimal budget;
-    public Integer estimate;
     public int intervalCount;
     public int seasonMask;
     public Long applianceId;
     public LocalDate due, lastDone;
-    @Column(length = 1500) public String notes;
+    @Lob @Column(length = Integer.MAX_VALUE) public String notes;
+    @Lob @Column(length = Integer.MAX_VALUE) public String notesFormat;
     public boolean archived;
 
     public static boolean supports(String unit) {
