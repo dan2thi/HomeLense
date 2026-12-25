@@ -6,10 +6,20 @@ export const defaults = [
 ]
 
 const key = s => s.trim().toLowerCase()
-const builtIns = data => data.home.vehicle ? [] : defaults.map(name => data.home.groupNames?.[name] ?? name)
+// Empty overrides suppress deleted slots. Keep original keys for the remaining icons.
+function builtIns(data) {
+  const slots = new Map()
+  if (!data.home.vehicle) {
+    for (const original of defaults) {
+      const display = data.home.groupNames?.[original] ?? original
+      if (display) slots.set(display, original)
+    }
+  }
+  return slots
+}
 export function groupNames(data) {
   const names = new Map()
-  for (const name of [...builtIns(data), ...data.appliances.map(a => a.groupName),
+  for (const name of [...builtIns(data).keys(), ...data.appliances.map(a => a.groupName),
     ...data.tasks.filter(t => !t.applianceId).map(t => t.groupName)]) {
     if (!names.has(key(name))) names.set(key(name), name.trim())
   }
@@ -19,7 +29,7 @@ export function groupNames(data) {
 export function buildGroups(data) {
   const slots = builtIns(data)
   const groups = new Map(groupNames(data).map(name => [key(name), {
-    name, builtIn: defaults[slots.indexOf(name)], devices: [], standalone: [], tasks: [],
+    name, builtIn: slots.get(name), devices: [], standalone: [], tasks: [],
   }]))
   for (const { id, groupName } of data.groupIcons ?? []) {
     const group = groups.get(key(groupName))

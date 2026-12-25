@@ -34,7 +34,9 @@ Select a group to see appliances with their tasks, followed by standalone tasks.
 
 Custom groups start with a tag icon. Hover over the tile or tab to it and select the pencil in the upper-right corner. On touch screens the pencil is always visible. Select **Choose icon**, pick a PNG or JPG up to 5 MB and select **Save icon**. Repeat to replace it. Renaming a group keeps its icon. Built-in groups always keep their original icons.
 
-Select a task card in a group to open its dedicated page. Edit its details and save changes, or use **Log maintenance** above the task-specific history. The history lists the newest completion first. Use **Log work** on a task card to record a completion directly.
+To remove an empty group, open it, select the trash icon beside the name and confirm **Delete group**. First move every task and appliance out, including archived or completed tasks and retired appliances. Custom groups disappear automatically when their last item moves. Removing a default group affects only the current home. You can reuse its name for a custom group later.
+
+Select a task in **Needs attention** or a group to open its dedicated page. The back button returns you to the overview or group you came from. Edit its details and save changes, or use **Log maintenance** above the task-specific history. The history lists the newest completion first. Use **Log work** on a task card to record a completion directly.
 
 Group task badges use the home's local date. **Overdue** (red) means the due date has passed. **Upcoming** (blue) covers today through 21 days from today, inclusive. **Completed** (green) includes tasks due later than that and finished one-time tasks. Logging work records an actual completion in the task's history. Use the group filters to see tasks in each group or find archived tasks.
 
@@ -53,6 +55,8 @@ Electricity shows usage in kWh and period cost including electrical charges, sur
 ## Sample Tasks
 
 Open **Sample Tasks** in the sidebar to keep a shared list of maintenance ideas for any home. Choose **Add sample task**, enter a title and optional notes, then save. Use **Edit** to update an idea or **Delete** to remove it.
+
+Use **Repeat every** and **Unit** to record how often you expect to do the work. New ideas default to every month. Older ideas show **Not set** until you choose a unit. You can also select **Not set** to clear the frequency. The list shows each frequency beside its title.
 
 Sample tasks stay in this list without a home or a due date. When you’re ready to schedule an idea, open the relevant home and add a task in its maintenance group.
 

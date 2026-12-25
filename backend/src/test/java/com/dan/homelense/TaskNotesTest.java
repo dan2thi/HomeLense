@@ -33,7 +33,7 @@ class TaskNotesTest {
         String style = """
                 {"lists":"bn","links":[{"from":0,"to":6,"href":"https://example.org/manual"}]}
                 """.strip();
-        samples.save(new SampleTaskRequest(null, null, "Inspect", text, style));
+        samples.save(new SampleTaskRequest(null, null, "Inspect", text, style, null, null));
         var sample = samples.list().getFirst();
         assertEquals(style, sample.notesFormat);
         assertEquals(text, sample.notes);
@@ -46,13 +46,13 @@ class TaskNotesTest {
         for (String invalid : new String[]{style.replace("https:", "javascript:"), style.replace("bn", "x"),
                 style.replace("\"to\":6", "\"to\":2000"), "{broken"}) {
             assertThrows(ResponseStatusException.class, () -> samples.save(
-                    new SampleTaskRequest(sample.id, sample.revision, "Inspect", text, invalid)));
+                    new SampleTaskRequest(sample.id, sample.revision, "Inspect", text, invalid, null, null)));
             assertThrows(ResponseStatusException.class, () -> appliances.save(1, revision,
                     new ApplianceRequest(saved.id, "Pump", "Exterior", null, null, null, null, text, invalid, false)));
         }
         assertEquals(revision, homes.state(1).home().revision);
         assertEquals(style, samples.list().getFirst().notesFormat);
-        samples.save(new SampleTaskRequest(sample.id, sample.revision, "Inspect", "Plain", null));
+        samples.save(new SampleTaskRequest(sample.id, sample.revision, "Inspect", "Plain", null, null, null));
         assertNull(samples.list().getFirst().notesFormat);
     }
 

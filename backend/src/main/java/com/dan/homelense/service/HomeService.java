@@ -8,6 +8,7 @@ public interface HomeService {
     List<HomeSnapshot> homes();
     void delete(long houseId, long revision);
     void renameGroup(long houseId, long revision, GroupRename request);
+    void deleteGroup(long houseId, long revision, GroupDelete request);
     void saveGroupIcon(long houseId, long revision, String groupName, Upload file);
     byte[] groupIcon(long houseId, long id);
     long add(Profile profile);

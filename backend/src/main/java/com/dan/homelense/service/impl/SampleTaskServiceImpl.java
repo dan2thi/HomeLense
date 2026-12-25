@@ -29,6 +29,11 @@ public class SampleTaskServiceImpl implements SampleTaskService {
     public void save(SampleTaskRequest input) {
         SampleTask task = input.id() == null ? new SampleTask() : forChange(input.id(), input.revision());
         task.title = Rules.name(input.title());
+        if (input.intervalCount() != null || input.unitName() != null) {
+            Rules.frequency(input.intervalCount(), input.unitName());
+        }
+        task.intervalCount = input.intervalCount();
+        task.unitName = input.unitName();
         String text = input.notesFormat() == null && input.notes() != null ? input.notes().strip() : input.notes();
         var notes = FormattedNotes.validate(text, input.notesFormat());
         task.notes = notes.text();

@@ -29,7 +29,7 @@ const symbols = [
 function TileIcon({ group, index = defaults.indexOf(group?.builtIn) }) {
   if (group?.iconUrl) return <img className="hd-icon" src={group.iconUrl} alt="" />
   const i = index < 0 ? 14 : index
-  return <span className={'hd-icon tone-' + [0,0,1,2,2,3,4,5,6,1,3,1,0,3,1][i]}>
+  return <span className={'hd-icon tone-' + [0,0,1,2,2,3,4,5,6,1,3,5,0,3,1][i]}>
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={symbols[i]} />
@@ -63,7 +63,7 @@ function GroupCard({ group, today, open, edit }) {
   </div>
 }
 
-function Summary({ data, groups, edit }) {
+function Summary({ data, groups, openTask }) {
   const { home, today } = data
   const { late, soon, care } = overview(data)
   const pending = groups.flatMap(group => group.tasks.filter(t => active(t) && t.due <= addDays(today, 7))
@@ -86,7 +86,7 @@ function Summary({ data, groups, edit }) {
       <h2>Needs attention <span className="hd-pill">{pending.length}</span></h2>
       {!pending.length && <p className="hd-empty">No overdue tasks or tasks due in the next 7 days.</p>}
       <div className="hd-scroll">{pending.map(({task:t, group}) =>
-        <button key={t.id} className="hd-row" onClick={() => edit('task',t)}>
+        <button key={t.id} className="hd-row" onClick={() => openTask(t)}>
           <TileIcon group={group}/><span className="hd-grow"><strong>{t.title}</strong>
           <small>{[group.name, data.appliances.find(a => a.id === t.applianceId)?.name,last(t.lastDone)].filter(Boolean).join(' · ')}</small></span>
           <span className={'hd-pill ' + (t.due < today ? 'is-late' : '')}>{t.due < today ? 'Overdue' : t.due === today ? 'Today' : fmt(t.due)}</span>
@@ -139,7 +139,7 @@ export default function HomeDetails({data, group, go, edit, busy, rename, openTa
       </div>
     </div>
     {search && <Search groups={groups} edit={edit} open={open} vehicle={h.vehicle}/>}
-    <Summary data={data} groups={groups} edit={edit}/>
+    <Summary data={data} groups={groups} openTask={openTask}/>
     <h2>{h.vehicle ? 'Vehicle' : 'Home'} Properties</h2>
     <div className="hd-properties">{tiles.map(([name,desc,target,icon]) =>
       <button key={name} className="hd-row hd-card hd-property-link" onClick={() => go(target)}>
@@ -169,8 +169,9 @@ function Job({task:t, today, edit, group, openTask}) {
   </div>
 }
 
-function GroupTitle({group, groups, busy, rename}) {
+function GroupTitle({group, groups, busy, rename, edit}) {
   const [draft, setDraft] = useState(null)
+  const empty = !group.tasks.length && !group.devices.length
   if (draft === null) return (
     <div className="group-title">
       <h1>{group.name}</h1>
@@ -178,6 +179,10 @@ function GroupTitle({group, groups, busy, rename}) {
         onClick={() => setDraft(group.name)}>
         <Icon name="edit" size={18}/>
       </button>
+      {empty && <button className="group-pencil danger" aria-label="Delete group" title="Delete group"
+        disabled={busy} onClick={() => edit('deleteGroup', group)}>
+        <Icon name="trash" size={18}/>
+      </button>}
     </div>
   )
   const name = draft.trim()
@@ -216,7 +221,7 @@ function GroupDetails({group, data, edit, back, busy, rename, groups, openTask})
     <button className="plain hd-back" onClick={back}><Icon name="back" size={16}/>{data.home.name}</button>
     <div className="hd-top">
       <div className="group-heading">
-        <GroupTitle key={group.name} group={group} groups={groups} busy={busy} rename={rename}/>
+        <GroupTitle key={group.name} group={group} groups={groups} busy={busy} rename={rename} edit={edit}/>
         <p>{count(tasks.length)}</p>
       </div>
       <div className="hd-actions">

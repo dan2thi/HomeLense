@@ -13,6 +13,7 @@ public interface ChoreRepository extends JpaRepository<Chore, Long> {
     void deleteForHouse(long houseId);
 
     Optional<Chore> findByIdAndHouseId(long id, long houseId);
+    boolean existsByHouseIdAndGroupNameIgnoreCase(long houseId, String groupName);
     List<Chore> findByHouseIdAndApplianceId(long houseId, long applianceId);
     List<Chore> findByHouseIdOrderByDueAscTitleAsc(long houseId);
 }

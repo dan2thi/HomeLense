@@ -8,10 +8,11 @@ export default function TaskPage({ data, taskId, group, go, edit, busy, error, s
   const [reset, setReset] = useState(0)
   const task = data.tasks.find(t => t.id === taskId)
   const currentGroup = buildGroups(data).find(a => a.tasks.some(t => t.id === taskId))?.name || group
-  const back = () => go('Overview', currentGroup)
+  const back = () => go('Overview', group ? currentGroup : null)
+  const backLabel = group ? currentGroup : data.home.name
   const appliance = id => data.appliances.find(a => a.id === id)?.name
   if (!task) return <div className="hd">
-    <button className="plain hd-back" onClick={back}><Icon name="back" size={16}/>Back to group</button>
+    <button className="plain hd-back" onClick={back}><Icon name="back" size={16}/>{backLabel}</button>
     <p className="hd-card hd-empty">This task is no longer available.</p>
   </div>
 
@@ -20,7 +21,7 @@ export default function TaskPage({ data, taskId, group, go, edit, busy, error, s
 
   return (
     <div className="hd task-page">
-      <button className="plain hd-back" onClick={back}><Icon name="back" size={16}/>{currentGroup}</button>
+      <button className="plain hd-back" onClick={back}><Icon name="back" size={16}/>{backLabel}</button>
       <div className="hd-top">
         <div><h1>{task.title}</h1>
           <p>{[currentGroup, appliance(task.applianceId)].filter(Boolean).join(' · ')}</p>

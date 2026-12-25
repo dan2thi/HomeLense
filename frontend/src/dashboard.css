@@ -370,12 +370,26 @@ textarea:focus-visible {
 .front .box h3 {
   font-size: 15px;
 }
+.sample-tasks .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+}
+.sample-tasks .badge,
+.sample-tasks .actions {
+  justify-self: end;
+}
+.sample-tasks .actions {
+  grid-column: 2;
+  align-self: start;
+}
 .sample-tasks h2 {
   font-size: 16px;
   margin: 0;
 }
 .sample-tasks .note {
-  margin-top: 4px;
+  margin-top: 0;
+  min-width: 0;
 }
 dialog p {
   margin-bottom: 10px;
@@ -496,6 +510,13 @@ dialog a {
   }
 }
 @media (max-width: 580px) {
+  .sample-tasks .note,
+  .sample-tasks .actions {
+    grid-column: 1 / -1;
+  }
+  .sample-tasks .badge {
+    align-self: start;
+  }
   .cards-homes {
     grid-template-columns: 1fr;
   }

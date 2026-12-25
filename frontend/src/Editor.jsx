@@ -145,6 +145,21 @@ function SeasonWindow({ mask, change, due }) {
   )
 }
 
+export function RepeatFields({ item, optional = false }) {
+  const units = ['days', 'weeks', 'months', 'years', 'once']
+  const [unit, setUnit] = useState(item.unitName ?? (optional && item.id ? '' : 'months'))
+  return (
+    <>
+      <Field key={unit ? 'set' : 'unset'} name="intervalCount" label="Repeat every" type="number"
+        min={1} max={3650} value={unit ? item.intervalCount ?? 1 : ''}
+        disabled={!unit} required={!!unit} />
+      <Select name="unitName" label="Unit" value={unit}
+        options={optional ? [['', 'Not set'], ...units] : units}
+        onChange={e => setUnit(e.target.value)} />
+    </>
+  )
+}
+
 export function TaskFields({ item: t, data, busy }) {
   const [mask, setMask] = useState(t.seasonMask ?? 0)
   const [due, setDue] = useState(t.due || data.today)
@@ -165,21 +180,7 @@ export function TaskFields({ item: t, data, busy }) {
           onChange={e => setDeviceId(Number(e.target.value))}
           value={t.applianceId}
         />}
-        <Field
-          name="intervalCount"
-          type="number"
-          min={1}
-          max={3650}
-          label="Repeat every"
-          value={t.intervalCount || 1}
-          required
-        />
-        <Select
-          name="unitName"
-          label="Unit"
-          options={['days', 'weeks', 'months', 'years', 'once']}
-          value={t.unitName || 'months'}
-        />
+        <RepeatFields item={t} />
         <SeasonWindow mask={mask} change={setMask} due={due} />
         <Select
           name="timing"
@@ -320,6 +321,12 @@ export function taskPayload(fd, item) {
 export function Editor({ type, item, kind, data, submit, clearError, ...dialog }) {
   const [dateError, setDateError] = useState('')
   const [files, setFiles] = useState([])
+  if (type === 'deleteGroup') {
+    return <Dialog {...dialog} title="Delete group?" submitText="Delete group" destructive
+      onSave={() => submit('home/group/delete', { groupName: item.name })}>
+      <p className="note">Delete “{item.name}” from {data.home.name}? You can reuse the name when adding a task or appliance.</p>
+    </Dialog>
+  }
   if (type === 'groupIcon') {
     return <Dialog {...dialog} title="Change group icon" submitText="Save icon" canSave={files.length === 1}
       onSave={fd => {
