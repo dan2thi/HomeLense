@@ -1,7 +1,7 @@
 // Keep URLs relative so Home Assistant can mount the app under its ingress prefix.
 export async function loadHomes() {
   const response = await fetch('api/homes', { cache: 'no-store' })
-  if (!response.ok) throw Error('Cannot load your homes. Check the server and refresh.')
+  if (!response.ok) throw Error('Cannot load your homes and vehicles. Check the server and refresh.')
   return response.json()
 }
 
@@ -14,7 +14,7 @@ export async function loadSampleTasks(signal) {
 export async function save(path, body, home) {
   const deleting = path === 'deleteHome'
   const query =
-    path === 'homes' || !home ? '' : '?' + new URLSearchParams({ houseId: home.id, rev: home.revision })
+    !home ? '' : '?' + new URLSearchParams({ houseId: home.id, rev: home.revision })
   const multipart = body instanceof FormData
   if (multipart) {
     const files = [...body.getAll('file'), ...body.getAll('attachments'), ...body.getAll('photos')].filter(file => file instanceof File)

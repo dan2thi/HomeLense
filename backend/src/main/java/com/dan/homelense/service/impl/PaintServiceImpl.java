@@ -27,7 +27,7 @@ public class PaintServiceImpl implements PaintService {
         this.access = access; this.rooms = rooms; this.paints = paints; this.colors = colors; this.photos = photos;
     }
     private void change(long houseId, long revision) {
-        if (!access.change(houseId, revision).configured) throw missing();
+        if (!access.changeHome(houseId, revision).configured) throw missing();
     }
     private PaintRoom room(long houseId, long id) {
         return rooms.findByIdAndHouseId(id, houseId).orElseThrow(Rules::missing);

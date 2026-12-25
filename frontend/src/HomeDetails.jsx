@@ -4,10 +4,11 @@ import { defaults, buildGroups, status, visibleTask } from './groups'
 import Icon from './Icon'
 
 const properties = [
-  ['Colors & paint', "Map each room’s colors", 'Paint'],
-  ['Utilities', 'Track energy, water and gas', 'Utilities'],
-  ['Documents', 'Deeds, warranties and receipts', 'Records'],
+  ['Colors & paint', "Map each room’s colors", 'Paint', 11],
+  ['Utilities', 'Track energy, water and gas', 'Utilities', 12],
+  ['Documents', 'Deeds, warranties and receipts', 'Records', 13],
 ]
+const vehicleProperties = [['Documents', 'Registration, insurance and receipts', 'Records', 13]]
 const symbols = [
   'M3 11 12 3l9 8M5 10v11h14V10M10 21v-7h4v7',
   'M3 20h18M12 20Q11 10 3 10Q3 17 12 18M12 19Q12 8 21 6Q21 15 12 17M12 12V4',
@@ -69,7 +70,7 @@ function Summary({ data, groups, edit }) {
     .map(task => ({ task, group }))).sort((a,b) => byDue(a.task,b.task))
   return <div className="hd-summary">
     <section className="hd-card hd-score">
-      <div className="hd-cover">{home.coverPhoto ? <img src={home.coverPhoto} alt="" /> : <Icon name="home" size={48}/>}</div>
+      <div className="hd-cover">{home.coverPhoto ? <img src={home.coverPhoto} alt="" /> : <Icon name={home.vehicle ? 'vehicle' : 'home'} size={48}/>}</div>
       <div className="hd-ring" style={{'--score': (care ?? 0) + '%'}}>
         <div><b>{care ?? '–'}</b><small>/ 100</small></div>
       </div>
@@ -95,7 +96,7 @@ function Summary({ data, groups, edit }) {
   </div>
 }
 
-function Search({ groups, edit, open }) {
+function Search({ groups, edit, open, vehicle }) {
   const [text,setText] = useState('')
   const q = text.trim().toLowerCase()
   const matches = groups.flatMap(a => [
@@ -104,7 +105,9 @@ function Search({ groups, edit, open }) {
     ...a.tasks.filter(visibleTask).map(t => [t.title,a.name,() => edit('task',t)]),
   ]).filter(([title]) => title.toLowerCase().includes(q))
   return <div className="hd-search hd-card">
-    <input autoFocus type="search" aria-label="Search this home" placeholder="Search groups, appliances and tasks" value={text} onChange={e=>setText(e.target.value)} />
+    <input autoFocus type="search" aria-label={vehicle ? 'Search this vehicle' : 'Search this home'}
+      placeholder={vehicle ? 'Search groups and tasks' : 'Search groups, appliances and tasks'}
+      value={text} onChange={e=>setText(e.target.value)} />
     {q && <div className="hd-scroll">{matches.length ? matches.map(([label,meta,action],i) =>
       <button key={i} className="hd-row" onClick={action}>{label} <small>{meta}</small></button>) : <p>No matches</p>}</div>}
   </div>
@@ -116,14 +119,18 @@ export default function HomeDetails({data, group, go, edit, busy, rename, openTa
   const selected = groups.find(a => a.name === group)
   const {home:h} = data
   const a = h.attributes || {}
+  const details = h.vehicle
+    ? [a.make, a.model, a.year, a.licensePlate && 'Plate ' + a.licensePlate]
+    : [h.address !== h.name && h.address, h.propertyType, h.yearBuilt && 'Built ' + h.yearBuilt,
+        a.sizeSqFt && a.sizeSqFt + ' sq ft', a.bedrooms && a.bedrooms + ' bed', a.bathrooms && a.bathrooms + ' bath']
+  const tiles = h.vehicle ? vehicleProperties : properties
   const open = name => { setSearch(false); go('Overview',name) }
   if (selected) return <GroupDetails group={selected} data={data} edit={edit} back={() => go('Overview')}
     busy={busy} rename={rename} groups={groups} openTask={openTask}/>
   return <div className="hd">
     <div className="hd-top">
       <div><h1>{h.name}</h1>
-        <p>{[h.address !== h.name && h.address, h.propertyType, h.yearBuilt && 'Built ' + h.yearBuilt,
-          a.sizeSqFt && a.sizeSqFt + ' sq ft', a.bedrooms && a.bedrooms + ' bed', a.bathrooms && a.bathrooms + ' bath'].filter(Boolean).join(' · ')}</p>
+        <p>{details.filter(Boolean).join(' · ')}</p>
       </div>
       <div className="hd-actions">
         <button aria-expanded={search} onClick={() => setSearch(!search)}><Icon name="search" size={16}/>Search</button>
@@ -131,14 +138,15 @@ export default function HomeDetails({data, group, go, edit, busy, rename, openTa
         <button className="primary" onClick={() => edit('task')}><Icon name="plus" size={16}/>Add task</button>
       </div>
     </div>
-    {search && <Search groups={groups} edit={edit} open={open}/>}
+    {search && <Search groups={groups} edit={edit} open={open} vehicle={h.vehicle}/>}
     <Summary data={data} groups={groups} edit={edit}/>
-    <h2>Home Properties</h2>
-    <div className="hd-properties">{properties.map(([name,desc,target],i) =>
+    <h2>{h.vehicle ? 'Vehicle' : 'Home'} Properties</h2>
+    <div className="hd-properties">{tiles.map(([name,desc,target,icon]) =>
       <button key={name} className="hd-row hd-card hd-property-link" onClick={() => go(target)}>
-        <TileIcon index={11+i}/><div className="hd-grow"><strong>{name}</strong><small>{desc}</small></div><span aria-hidden="true">›</span>
+        <TileIcon index={icon}/><div className="hd-grow"><strong>{name}</strong><small>{desc}</small></div><span aria-hidden="true">›</span>
       </button>)}</div>
     <h2>Groups</h2>
+    {!groups.length && <p className="hd-card hd-empty">Choose <b>Add task</b> and enter a group name to create your first group.</p>}
     <div className="hd-groups">{groups.map(g => <GroupCard key={g.name} group={g} today={data.today}
       open={() => open(g.name)} edit={edit}/>)}</div>
   </div>
@@ -174,7 +182,7 @@ function GroupTitle({group, groups, busy, rename}) {
   )
   const name = draft.trim()
   const duplicate = groups.some(a => a !== group && a.name.toLowerCase() === name.toLowerCase())
-  const message = !name ? 'Enter a group name.' : duplicate ? 'This home already has a group with that name.' : ''
+  const message = !name ? 'Enter a group name.' : duplicate ? 'A group with that name already exists.' : ''
   return (
     <form className="group-title" onSubmit={e => {
       e.preventDefault()
@@ -212,7 +220,7 @@ function GroupDetails({group, data, edit, back, busy, rename, groups, openTask})
         <p>{count(tasks.length)}</p>
       </div>
       <div className="hd-actions">
-        <button onClick={() => edit('appliance',{groupName:group.name})}>+ Add appliance</button>
+        {!data.home.vehicle && <button onClick={() => edit('appliance',{groupName:group.name})}>+ Add appliance</button>}
         <button className="primary" onClick={() => add()}>+ Add task</button>
       </div>
     </div>
@@ -222,8 +230,8 @@ function GroupDetails({group, data, edit, back, busy, rename, groups, openTask})
           {tab} <span>{group.tasks.filter(t => matches(t,tab)).length}</span>
         </button>)}
     </div>
-    <h2>Appliances &amp; devices</h2>
-    {devices.length === 0 && <p className="hd-card hd-empty">{filter === 'All' ? 'No appliances in this group yet.' : 'No matching appliance tasks.'}</p>}
+    {!data.home.vehicle && <h2>Appliances &amp; devices</h2>}
+    {!data.home.vehicle && devices.length === 0 && <p className="hd-card hd-empty">{filter === 'All' ? 'No appliances in this group yet.' : 'No matching appliance tasks.'}</p>}
     {devices.map(({device:d,tasks:linked}) => {
       const jobs = linked.filter(show)
       return <section className="hd-device-tasks" key={d.id}>
@@ -238,8 +246,9 @@ function GroupDetails({group, data, edit, back, busy, rename, groups, openTask})
         <div className="hd-linked">{jobs.length ? jobs.map(job) : <p className="hd-empty">No tasks linked yet.</p>}</div>
       </section>
     })}
-    <h2>Standalone tasks</h2>
+    <h2>{data.home.vehicle ? 'Tasks' : 'Standalone tasks'}</h2>
     {standalone.length ? <div className="hd-standalone">{standalone.map(job)}</div>
-      : <p className="hd-card hd-empty">{filter === 'All' ? 'No standalone tasks in this group yet.' : 'No matching standalone tasks.'}</p>}
+      : <p className="hd-card hd-empty">{data.home.vehicle ? 'No matching tasks.' :
+        filter === 'All' ? 'No standalone tasks in this group yet.' : 'No matching standalone tasks.'}</p>}
   </div>
 }

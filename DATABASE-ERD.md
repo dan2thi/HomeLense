@@ -1,6 +1,8 @@
 # HomeLense database ER diagram
 
-The diagram covers all 18 application tables defined by [Flyway migrations V1–V11](backend/src/main/resources/db/migration). It shows primary keys, foreign keys, and selected columns. Flyway maintains its own schema history table.
+The diagram covers all 18 application tables defined by [Flyway migrations V1–V12](backend/src/main/resources/db/migration). It shows primary keys, foreign keys, and selected columns. Flyway maintains its own schema history table.
+
+Each `house` row owns one independent home or vehicle. Vehicles store make, model, year, color and license plate in `house_attributes` and share the existing task, history, group icon and document relationships.
 
 ```mermaid
 erDiagram
@@ -33,6 +35,7 @@ erDiagram
         string zone
         bigint revision
         boolean configured
+        boolean vehicle
     }
     house_attributes {
         bigint home_id PK, FK

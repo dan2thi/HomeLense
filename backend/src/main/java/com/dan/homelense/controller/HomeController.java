@@ -2,6 +2,7 @@ package com.dan.homelense.controller;
 
 import com.dan.homelense.service.HomeService;
 import com.dan.homelense.dto.Profile;
+import com.dan.homelense.dto.VehicleProfile;
 import com.dan.homelense.dto.GroupRename;
 import com.dan.homelense.dto.HomeSnapshot;
 import java.io.IOException;
@@ -39,6 +40,16 @@ public class HomeController {
     @PostMapping("/homes")
     public Map<String, Long> add(@RequestBody Profile profile) {
         return Map.of("id", service.add(profile));
+    }
+
+    @PostMapping("/vehicles")
+    public Map<String, Long> addVehicle(@RequestBody VehicleProfile profile) {
+        return Map.of("id", service.addVehicle(profile));
+    }
+
+    @PostMapping("/vehicle")
+    public void updateVehicle(@RequestParam long houseId, @RequestParam long rev, @RequestBody VehicleProfile profile) {
+        service.updateVehicle(houseId, rev, profile);
     }
 
     @PostMapping("/home/group/rename")

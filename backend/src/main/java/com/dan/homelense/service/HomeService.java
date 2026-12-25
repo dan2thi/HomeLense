@@ -12,4 +12,6 @@ public interface HomeService {
     byte[] groupIcon(long houseId, long id);
     long add(Profile profile);
     void update(long houseId, long revision, Profile profile);
+    long addVehicle(VehicleProfile profile);
+    void updateVehicle(long houseId, long revision, VehicleProfile profile);
 }

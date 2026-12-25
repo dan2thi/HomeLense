@@ -8,6 +8,7 @@ import {
   yesNo,
   attributes,
   initialSettings,
+  vehicleSettings,
   showRules,
 } from './property'
 
@@ -68,24 +69,8 @@ async function preparePhoto(file) {
   }
 }
 
-export default function HomeForm({ data, cancel, submit, busy, error }) {
-  const { home, today } = data
-  const [values, setValues] = useState(() => initialSettings(home))
-  const [photo, setPhoto] = useState(home.coverPhoto || '')
-  const [processing, setProcessing] = useState(false)
-  const [photoError, setPhotoError] = useState('')
-  const [deleting, setDeleting] = useState(false)
-  const picker = useRef(null)
-  const v = visible(values),
-    rules = showRules(v)
-  const update = (key, value) => setValues((old) => ({ ...old, [key]: value }))
-  const change = (e) => update(e.target.name, e.target.value)
-  const field = (name, label, props = {}) => (
-    <label className="hfield">
-      {label}
-      <input name={name} value={v[name] ?? ''} onChange={change} maxLength={200} {...props} />
-    </label>
-  )
+function HomeFields({ v, field, today, update, change }) {
+  const rules = showRules(v)
   const number = (name, label, step = 1, min = 0, max = 99999) =>
     field(name, label, { type: 'number', min, max, step })
   const when = (name, label) => (
@@ -117,6 +102,192 @@ export default function HomeForm({ data, cancel, submit, busy, error }) {
       </div>
     </fieldset>
   )
+  return (
+    <>
+      <Card title="The basics">
+        {field('address', 'Address *', {
+          required: true,
+          pattern: '.*\\S.*',
+          autoComplete: 'street-address',
+          placeholder: '123 Main St, City, Province',
+        })}
+        <div className="hgrid">
+          {field('nickname', 'Home nickname (optional)', {
+            maxLength: 120,
+            placeholder: 'Defaults to the address',
+          })}
+          {field('zone', 'Time zone', { required: true, maxLength: 100 })}
+        </div>
+        <div className="hgrid four">
+          {field('yearBuilt', 'Year built *', {
+            required: true,
+            type: 'number',
+            min: 1000,
+            max: 2500,
+          })}
+          {number('sizeSqFt', 'Size (sq ft)', 0.01, 0, 10000000)}
+          {number('bedrooms', 'Bedrooms')}
+          {number('bathrooms', 'Bathrooms', 0.5)}
+        </div>
+        {choice('propertyType', 'Property type', propertyTypes, 'segmented')}
+      </Card>
+      <Card title="Systems">
+        <div className="hgrid">
+          {number('windows', 'Windows')}
+          {number('hvac', 'HVAC systems')}
+        </div>
+      </Card>
+      {rules.exterior && (
+        <Card title="Pool">
+          {toggle('pool', 'Does it have a pool?')}
+          {rules.pool && choice('poolBy', 'Serviced by', ['DIY', 'Company'], 'segmented')}
+          {rules.poolCompany && field('poolCompany', 'Pool company')}
+        </Card>
+      )}
+      {rules.yard && (
+        <>
+          <Card title="Lawn">
+            {toggle('lawn', 'Does it have a lawn?')}
+            {rules.lawn && choice('lawnBy', 'Maintained by', ['DIY', 'Company'], 'segmented')}
+            {rules.lawnDIY && (
+              <div className="hgrid three">
+                <label className="hfield">
+                  Grass type
+                  <select name="grass" value={v.grass || ''} onChange={change}>
+                    <option value="">Select</option>
+                    {[
+                      'Bermuda',
+                      'Zoysia',
+                      'St. Augustine',
+                      'Centipede',
+                      'Kentucky Bluegrass',
+                      'Tall Fescue',
+                      'Perennial Ryegrass',
+                      'Fine Fescue',
+                    ].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+                {field('watering', 'Watering schedule')}
+                {when('lastCut', 'Last cut')}
+              </div>
+            )}
+            {rules.lawnCompany && (
+              <div className="hgrid four">
+                {field('lawnCompany', 'Company')}
+                {number('lawnWeeks', 'Every (weeks)', 1, 1, 520)}
+                {number('lawnCost', 'Last cost ($)', 0.01, 0, 99999999)}
+                {when('lastService', 'Last service')}
+              </div>
+            )}
+          </Card>
+          <Card title="Mulch">
+            {toggle('mulch', 'Does it have a mulch area?')}
+            {rules.mulch && (
+              <div className="hgrid">
+                {number('bags', 'Last bags applied')}
+                {when('lastMulch', 'Last date')}
+              </div>
+            )}
+          </Card>
+        </>
+      )}
+      {rules.exterior && (
+        <Card title="Crawl space">
+          {toggle('crawl', 'Does it have a crawl space?')}
+          {rules.crawl && (
+            <>
+              {choice(
+                'crawlType',
+                'Type',
+                ['Encapsulated', 'Plastic barrier', 'Bare dirt'],
+                'segmented'
+              )}
+              {toggle('dehumidifier', 'Has a dehumidifier')}
+            </>
+          )}
+        </Card>
+      )}
+      <Card title="Other">
+        {rules.exterior && toggle('humidifier', 'Whole-house humidifier?')}
+        {toggle('pets', 'Do you have pets?')}
+        {choice('pest', 'Pest control', ['None', 'DIY', 'Company'], 'segmented')}
+        {rules.pestCompany && field('pestCompany', 'Pest control company')}
+      </Card>
+      <Card title="What the home has">
+        {rules.exterior && choice('gutters', 'Does the home have gutters?')}
+        {choice('fireplace', 'Is there a fireplace?', [
+          'No fireplace',
+          'Gas',
+          'Wood-burning',
+          uncertain,
+        ])}
+        {choice('cooling', 'How is the home cooled?', [
+          'Central AC',
+          'Heat pump',
+          'Mini-split',
+          'Evaporative (swamp) cooler',
+          'None',
+          uncertain,
+        ])}
+        {choice('heating', 'How is the home heated?', [
+          'Gas furnace',
+          'Heat pump',
+          'Electric',
+          'Boiler',
+          'Oil',
+          'None',
+          uncertain,
+        ])}
+        {choice('softener', 'Is there a water softener?')}
+        {rules.yard && choice('irrigation', 'Sprinklers or irrigation?')}
+        {rules.exterior && choice('basement', 'Is there a basement?')}
+      </Card>
+    </>
+  )
+}
+
+function VehicleBasics({ field }) {
+  return (
+    <Card title="The basics">
+      <div className="hgrid">
+        {field('make', 'Make *', { required: true, pattern: '.*\\S.*', maxLength: 50 })}
+        {field('model', 'Model *', { required: true, pattern: '.*\\S.*', maxLength: 60 })}
+      </div>
+      <div className="hgrid three">
+        {field('year', 'Year *', { type: 'number', required: true, min: 1886, max: 2500 })}
+        {field('color', 'Color', { maxLength: 60 })}
+        {field('licensePlate', 'License plate number', { maxLength: 32 })}
+      </div>
+      <div className="hgrid">
+        {field('nickname', 'Vehicle nickname (optional)', {
+          maxLength: 120, placeholder: 'Defaults to year, make and model',
+        })}
+        {field('zone', 'Time zone', { required: true, maxLength: 100 })}
+      </div>
+    </Card>
+  )
+}
+
+export default function HomeForm({ data, vehicle, cancel, submit, busy, error }) {
+  const { home, today } = data
+  const type = vehicle ? 'vehicle' : 'home'
+  const [values, setValues] = useState(() => vehicle ? vehicleSettings(home) : initialSettings(home))
+  const [photo, setPhoto] = useState(home.coverPhoto || '')
+  const [processing, setProcessing] = useState(false)
+  const [photoError, setPhotoError] = useState('')
+  const [deleting, setDeleting] = useState(false)
+  const picker = useRef(null)
+  const v = vehicle ? values : visible(values)
+  const update = (key, value) => setValues((old) => ({ ...old, [key]: value }))
+  const change = (e) => update(e.target.name, e.target.value)
+  const field = (name, label, props = {}) => (
+    <label className="hfield">
+      {label}
+      <input name={name} value={v[name] ?? ''} onChange={change} maxLength={200} {...props} />
+    </label>
+  )
   async function upload(e) {
     const file = e.target.files?.[0]
     if (!file) return
@@ -133,6 +304,13 @@ export default function HomeForm({ data, cancel, submit, busy, error }) {
   }
   function save(e) {
     e.preventDefault()
+    if (busy || processing) return
+    if (vehicle) {
+      submit(home.id ? 'vehicle' : 'vehicles', {
+        ...v, year: Number(v.year), zone: v.zone.trim(), coverPhoto: photo,
+      })
+      return
+    }
     const address = v.address.trim()
     submit(home.id ? 'home' : 'homes', {
       name: v.nickname?.trim() || address.slice(0, 120),
@@ -152,13 +330,13 @@ export default function HomeForm({ data, cancel, submit, busy, error }) {
         Back
       </button>
       <div className="hintro">
-        <h1>{home.id ? 'Edit' : 'Add'} a home</h1>
+        <h1>{home.id ? 'Edit' : 'Add'} a {type}</h1>
       </div>
       <form id="first" className="house-form" onSubmit={save}>
         <Card title="Cover photo">
           <div className="photo-row">
             <div id="coverBox">
-              {photo ? <img alt="Home cover" src={photo} /> : <Icon name="home" size={29} />}
+              {photo ? <img alt={vehicle ? 'Vehicle cover' : 'Home cover'} src={photo} /> : <Icon name={type} size={29} />}
             </div>
             <input
               ref={picker}
@@ -191,146 +369,8 @@ export default function HomeForm({ data, cancel, submit, busy, error }) {
             {processing ? 'Preparing photo…' : photoError}
           </p>
         </Card>
-        <Card title="The basics">
-          {field('address', 'Address *', {
-            required: true,
-            pattern: '.*\\S.*',
-            autoComplete: 'street-address',
-            placeholder: '123 Main St, City, Province',
-          })}
-          <div className="hgrid">
-            {field('nickname', 'Home nickname (optional)', {
-              maxLength: 120,
-              placeholder: 'Defaults to the address',
-            })}
-            {field('zone', 'Time zone', { required: true, maxLength: 100 })}
-          </div>
-          <div className="hgrid four">
-            {field('yearBuilt', 'Year built *', {
-              required: true,
-              type: 'number',
-              min: 1000,
-              max: 2500,
-            })}
-            {number('sizeSqFt', 'Size (sq ft)', 0.01, 0, 10000000)}
-            {number('bedrooms', 'Bedrooms')}
-            {number('bathrooms', 'Bathrooms', 0.5)}
-          </div>
-          {choice('propertyType', 'Property type', propertyTypes, 'segmented')}
-        </Card>
-        <Card title="Systems">
-          <div className="hgrid">
-            {number('windows', 'Windows')}
-            {number('hvac', 'HVAC systems')}
-          </div>
-        </Card>
-        {rules.exterior && (
-          <Card title="Pool">
-            {toggle('pool', 'Does it have a pool?')}
-            {rules.pool && choice('poolBy', 'Serviced by', ['DIY', 'Company'], 'segmented')}
-            {rules.poolCompany && field('poolCompany', 'Pool company')}
-          </Card>
-        )}
-        {rules.yard && (
-          <>
-            <Card title="Lawn">
-              {toggle('lawn', 'Does it have a lawn?')}
-              {rules.lawn && choice('lawnBy', 'Maintained by', ['DIY', 'Company'], 'segmented')}
-              {rules.lawnDIY && (
-                <div className="hgrid three">
-                  <label className="hfield">
-                    Grass type
-                    <select name="grass" value={v.grass || ''} onChange={change}>
-                      <option value="">Select</option>
-                      {[
-                        'Bermuda',
-                        'Zoysia',
-                        'St. Augustine',
-                        'Centipede',
-                        'Kentucky Bluegrass',
-                        'Tall Fescue',
-                        'Perennial Ryegrass',
-                        'Fine Fescue',
-                      ].map((x) => (
-                        <option key={x}>{x}</option>
-                      ))}
-                    </select>
-                  </label>
-                  {field('watering', 'Watering schedule')}
-                  {when('lastCut', 'Last cut')}
-                </div>
-              )}
-              {rules.lawnCompany && (
-                <div className="hgrid four">
-                  {field('lawnCompany', 'Company')}
-                  {number('lawnWeeks', 'Every (weeks)', 1, 1, 520)}
-                  {number('lawnCost', 'Last cost ($)', 0.01, 0, 99999999)}
-                  {when('lastService', 'Last service')}
-                </div>
-              )}
-            </Card>
-            <Card title="Mulch">
-              {toggle('mulch', 'Does it have a mulch area?')}
-              {rules.mulch && (
-                <div className="hgrid">
-                  {number('bags', 'Last bags applied')}
-                  {when('lastMulch', 'Last date')}
-                </div>
-              )}
-            </Card>
-          </>
-        )}
-        {rules.exterior && (
-          <Card title="Crawl space">
-            {toggle('crawl', 'Does it have a crawl space?')}
-            {rules.crawl && (
-              <>
-                {choice(
-                  'crawlType',
-                  'Type',
-                  ['Encapsulated', 'Plastic barrier', 'Bare dirt'],
-                  'segmented'
-                )}
-                {toggle('dehumidifier', 'Has a dehumidifier')}
-              </>
-            )}
-          </Card>
-        )}
-        <Card title="Other">
-          {rules.exterior && toggle('humidifier', 'Whole-house humidifier?')}
-          {toggle('pets', 'Do you have pets?')}
-          {choice('pest', 'Pest control', ['None', 'DIY', 'Company'], 'segmented')}
-          {rules.pestCompany && field('pestCompany', 'Pest control company')}
-        </Card>
-        <Card title="What the home has">
-          {rules.exterior && choice('gutters', 'Does the home have gutters?')}
-          {choice('fireplace', 'Is there a fireplace?', [
-            'No fireplace',
-            'Gas',
-            'Wood-burning',
-            uncertain,
-          ])}
-          {choice('cooling', 'How is the home cooled?', [
-            'Central AC',
-            'Heat pump',
-            'Mini-split',
-            'Evaporative (swamp) cooler',
-            'None',
-            uncertain,
-          ])}
-          {choice('heating', 'How is the home heated?', [
-            'Gas furnace',
-            'Heat pump',
-            'Electric',
-            'Boiler',
-            'Oil',
-            'None',
-            uncertain,
-          ])}
-          {choice('softener', 'Is there a water softener?')}
-          {rules.yard && choice('irrigation', 'Sprinklers or irrigation?')}
-          {rules.exterior && choice('basement', 'Is there a basement?')}
-        </Card>
+        {vehicle ? <VehicleBasics field={field} /> :
+          <HomeFields v={v} field={field} today={today} update={update} change={change} />}
         <Card title="Notes">
           <textarea
             name="details"
@@ -342,7 +382,7 @@ export default function HomeForm({ data, cancel, submit, busy, error }) {
         </Card>
         {home.id && (
           <div className="delete-home">
-            <button type="button" disabled={busy} onClick={() => setDeleting(true)}>Delete home</button>
+            <button type="button" disabled={busy} onClick={() => setDeleting(true)}>Delete {type}</button>
           </div>
         )}
         <div className="hfoot">
@@ -354,17 +394,18 @@ export default function HomeForm({ data, cancel, submit, busy, error }) {
               Cancel
             </button>
             <button className="primary" disabled={busy || processing}>
-              {home.id ? 'Save changes' : 'Save home'}
+              {home.id ? 'Save changes' : 'Save ' + type}
             </button>
           </div>
         </div>
       </form>
       {deleting && (
-        <Dialog title="Delete this home?" close={() => setDeleting(false)} busy={busy}
+        <Dialog title={'Delete this ' + type + '?'} close={() => setDeleting(false)} busy={busy}
           error={error} submitText="Delete permanently" destructive onSave={() => submit('deleteHome')}>
           <p className="delete-warning">This permanently deletes <strong>{home.name}</strong>
-            {home.address && home.address !== home.name ? ' (' + home.address + ')' : ''} and all its
-            appliances, tasks, service history, records, photos and attachments. This cannot be undone.</p>
+            {home.address && home.address !== home.name ? ' (' + home.address + ')' : ''}
+            {vehicle && home.attributes.licensePlate ? ' (' + home.attributes.licensePlate + ')' : ''} and all its
+            {vehicle ? ' tasks' : ' appliances, tasks'}, service history, records, photos and attachments. This cannot be undone.</p>
         </Dialog>
       )}
     </>

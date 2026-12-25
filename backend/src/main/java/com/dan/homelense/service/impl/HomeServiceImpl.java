@@ -80,7 +80,27 @@ public class HomeServiceImpl implements HomeService {
 
     @Override
     public void update(long houseId, long revision, Profile profile) {
-        configure(access.change(houseId, revision), profile);
+        configure(access.changeHome(houseId, revision), profile);
+    }
+
+    @Override
+    public long addVehicle(VehicleProfile profile) {
+        // ID 1 is reserved for the legacy home setup API.
+        House vehicle = new House();
+        vehicle.vehicle = true;
+        configureVehicle(vehicle, profile);
+        return houses.save(vehicle).id;
+    }
+
+    @Override
+    public void updateVehicle(long houseId, long revision, VehicleProfile profile) {
+        House vehicle = access.change(houseId, revision);
+        if (!vehicle.vehicle) throw missing();
+        configureVehicle(vehicle, profile);
+    }
+
+    private static List<String> defaultGroups(House house) {
+        return house.vehicle ? List.of() : DEFAULT_GROUPS;
     }
 
     @Override
@@ -93,7 +113,7 @@ public class HomeServiceImpl implements HomeService {
         var jobs = tasks.findByHouseIdOrderByDueAscTitleAsc(houseId);
         var names = new java.util.TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
         String original = null;
-        for (String key : DEFAULT_GROUPS) {
+        for (String key : defaultGroups(house)) {
             String display = house.groupNames.getOrDefault(key, key);
             names.add(display);
             if (current.equalsIgnoreCase(display)) original = key;
@@ -101,7 +121,7 @@ public class HomeServiceImpl implements HomeService {
         devices.forEach(device -> names.add(device.groupName));
         jobs.stream().filter(job -> job.applianceId == null).forEach(job -> names.add(job.groupName));
         if (!names.remove(current)) throw Rules.missing();
-        check(!names.contains(replacement), "This home already has a group with that name.");
+        check(!names.contains(replacement), "A group with that name already exists.");
 
         // Keep the built-in slot and icon even when this group has no tasks or devices.
         if (original != null) {
@@ -129,7 +149,7 @@ public class HomeServiceImpl implements HomeService {
         House house = access.change(houseId, revision);
         if (!house.configured) throw missing();
         String display = name(groupName);
-        check(DEFAULT_GROUPS.stream().noneMatch(key -> display.equalsIgnoreCase(house.groupNames.getOrDefault(key, key))),
+        check(defaultGroups(house).stream().noneMatch(key -> display.equalsIgnoreCase(house.groupNames.getOrDefault(key, key))),
                 "Built-in groups keep their original icons.");
         groupIcons.save(houseId, display, file);
     }
@@ -159,6 +179,13 @@ public class HomeServiceImpl implements HomeService {
         var byEntry = attachments.findMetadataForHouse(house.id).stream()
                 .collect(java.util.stream.Collectors.groupingBy(ServiceAttachmentInfo::entryId));
         history.forEach(entry -> entry.attachments = byEntry.getOrDefault(entry.id, List.of()));
+        var jobs = tasks.findByHouseIdOrderByDueAscTitleAsc(house.id);
+        var icons = groupIcons.metadata(house.id);
+        var documents = records.findByHouseIdOrderByRecordedDescIdDesc(house.id);
+        if (house.vehicle) {
+            return new HomeSnapshot(house, today(house), jobs, List.of(), icons, documents,
+                    history, List.of(), List.of(), List.of());
+        }
         var roomList = rooms.findByHouseIdOrderById(house.id);
         var roomColors = colors.findForHouse(house.id).stream()
                 .collect(java.util.stream.Collectors.groupingBy(row -> row.roomId));
@@ -167,11 +194,8 @@ public class HomeServiceImpl implements HomeService {
         var paintPhotos = photos.findMetadataForHouse(house.id).stream()
                 .collect(java.util.stream.Collectors.groupingBy(PaintPhotoInfo::paintId));
         paintList.forEach(paint -> paint.photos = paintPhotos.getOrDefault(paint.id, List.of()));
-        return new HomeSnapshot(house, today(house),
-                tasks.findByHouseIdOrderByDueAscTitleAsc(house.id),
-                appliances.findByHouseIdOrderByName(house.id),
-                groupIcons.metadata(house.id),
-                records.findByHouseIdOrderByRecordedDescIdDesc(house.id),
+        return new HomeSnapshot(house, today(house), jobs,
+                appliances.findByHouseIdOrderByName(house.id), icons, documents,
                 history, roomList, paintList, utilityBills.findByHouseIdOrderByPeriodEndDescIdDesc(house.id));
     }
 
@@ -206,10 +230,29 @@ public class HomeServiceImpl implements HomeService {
                 house.attributes.put(key, field(value, 300, false));
             });
         }
-        if (profile.coverPhoto() != null) house.coverPhoto = validateCover(profile.coverPhoto());
-        check(profile.zone() != null && ZoneId.getAvailableZoneIds().contains(profile.zone()), "Unknown time zone.");
-        house.zone = profile.zone();
-        house.details = notes(profile.details());
+        configureShared(house, profile.zone(), profile.details(), profile.coverPhoto());
+    }
+
+    private void configureVehicle(House vehicle, VehicleProfile profile) {
+        String make = field(profile.make(), 50, true);
+        String model = field(profile.model(), 60, true);
+        Integer year = profile.year();
+        check(year != null && year >= 1886 && year <= 2500, "Check the vehicle year.");
+        String nickname = field(profile.nickname(), 120, false);
+        vehicle.name = nickname.isEmpty() ? year + " " + make + " " + model : nickname;
+        vehicle.attributes.put("make", make);
+        vehicle.attributes.put("model", model);
+        vehicle.attributes.put("year", year.toString());
+        vehicle.attributes.put("color", field(profile.color(), 60, false));
+        vehicle.attributes.put("licensePlate", field(profile.licensePlate(), 32, false));
+        configureShared(vehicle, profile.zone(), profile.details(), profile.coverPhoto());
+    }
+
+    private void configureShared(House house, String zone, String details, String coverPhoto) {
+        if (coverPhoto != null) house.coverPhoto = validateCover(coverPhoto);
+        check(zone != null && ZoneId.getAvailableZoneIds().contains(zone), "Unknown time zone.");
+        house.zone = zone;
+        house.details = notes(details);
         house.configured = true;
     }
 }
