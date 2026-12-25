@@ -100,7 +100,25 @@ public class HomeServiceImpl implements HomeService {
     }
 
     private static List<String> defaultGroups(House house) {
-        return house.vehicle ? List.of() : DEFAULT_GROUPS;
+        // An empty display name suppresses this built-in slot for this home only.
+        return house.vehicle ? List.of() : DEFAULT_GROUPS.stream()
+                .filter(key -> !"".equals(house.groupNames.get(key))).toList();
+    }
+
+    @Override
+    public void deleteGroup(long houseId, long revision, GroupDelete request) {
+        House house = access.change(houseId, revision);
+        if (!house.configured) throw missing();
+        String display = name(request.groupName());
+        check(!tasks.existsByHouseIdAndGroupNameIgnoreCase(houseId, display)
+                && !appliances.existsByHouseIdAndGroupNameIgnoreCase(houseId, display),
+                "Move all tasks and appliances out of this group before deleting it.");
+
+        // Custom groups cease to exist as soon as their last task or appliance moves.
+        String original = defaultGroups(house).stream()
+                .filter(key -> display.equalsIgnoreCase(house.groupNames.getOrDefault(key, key)))
+                .findFirst().orElseThrow(Rules::missing);
+        house.groupNames.put(original, "");
     }
 
     @Override

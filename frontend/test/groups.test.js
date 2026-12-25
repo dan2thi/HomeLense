@@ -2,6 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { buildGroups, groupNames, status, visibleTask } from '../src/groups.js'
 
+test('deleted defaults stay out of suggestions without shifting icons or reserving names', () => {
+  const data = { home: { groupNames: { Exterior: '', Lawn: 'Garden' } }, tasks: [], appliances: [] }
+  assert.equal(groupNames(data).includes('Exterior'), false)
+  assert.equal(groupNames(data).includes(''), false)
+  assert.equal(buildGroups(data)[0].builtIn, 'Lawn')
+  assert.equal(buildGroups(data)[0].name, 'Garden')
+  data.tasks.push({ id: 1, groupName: 'Exterior' })
+  assert.equal(buildGroups(data).find(g => g.name === 'Exterior').builtIn, undefined)
+  data.tasks = []
+  assert.equal(buildGroups(data).some(g => g.name === 'Exterior'), false)
+})
+
 test('vehicle groups and suggestions come entirely from their tasks', () => {
   const data = { home: { vehicle: true }, tasks: [], appliances: [] }
   assert.deepEqual(groupNames(data), [])

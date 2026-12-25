@@ -4,6 +4,7 @@ import com.dan.homelense.service.HomeService;
 import com.dan.homelense.dto.Profile;
 import com.dan.homelense.dto.VehicleProfile;
 import com.dan.homelense.dto.GroupRename;
+import com.dan.homelense.dto.GroupDelete;
 import com.dan.homelense.dto.HomeSnapshot;
 import java.io.IOException;
 import java.util.List;
@@ -55,6 +56,11 @@ public class HomeController {
     @PostMapping("/home/group/rename")
     public void renameGroup(@RequestParam long houseId, @RequestParam long rev, @RequestBody GroupRename request) {
         service.renameGroup(houseId, rev, request);
+    }
+
+    @PostMapping("/home/group/delete")
+    public void deleteGroup(@RequestParam long houseId, @RequestParam long rev, @RequestBody GroupDelete request) {
+        service.deleteGroup(houseId, rev, request);
     }
 
     @PostMapping("/home/group/icon")

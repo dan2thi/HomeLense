@@ -44,6 +44,8 @@ class SampleTaskTest {
         var original = samples.list().getFirst();
         mvc.perform(get(path)).andExpect(jsonPath("$[0].title").value("Inspect eaves"))
                 .andExpect(jsonPath("$[0].notes").value("Look for gaps."))
+                .andExpect(jsonPath("$[0].intervalCount").doesNotExist())
+                .andExpect(jsonPath("$[0].unitName").doesNotExist())
                 .andExpect(jsonPath("$[0].revision").value(original.revision));
 
         String home = "{\"address\":\"%s\",\"yearBuilt\":2001,\"zone\":\"America/Regina\"}";
@@ -59,8 +61,15 @@ class SampleTaskTest {
         mvc.perform(get(path)).andExpect(jsonPath("$[0].title").value("Inspect eaves"))
                 .andExpect(jsonPath("$[0].revision").value(original.revision));
 
+        for (String invalid : new String[]{"\"intervalCount\":0,\"unitName\":\"years\"",
+                "\"intervalCount\":3651,\"unitName\":\"weeks\"", "\"intervalCount\":1,\"unitName\":\"invalid\"",
+                "\"intervalCount\":2", "\"unitName\":\"days\""}) {
+            write(mvc, path, """
+                    {"id":%d,"revision":%d,"title":"Invalid",%s}
+                    """.formatted(original.id, original.revision, invalid)).andExpect(status().isBadRequest());
+        }
         String update = """
-                {"id":%d,"revision":%d,"title":"Check eaves before spring"}
+                {"id":%d,"revision":%d,"title":"Check eaves before spring","intervalCount":2,"unitName":"years"}
                 """.formatted(original.id, original.revision);
         write(mvc, path, update).andExpect(status().isOk());
         write(mvc, path, update).andExpect(status().isConflict());
@@ -68,6 +77,8 @@ class SampleTaskTest {
                 .andExpect(status().isBadRequest());
         var updated = samples.list().getFirst();
         mvc.perform(get(path)).andExpect(jsonPath("$[0].title").value("Check eaves before spring"))
+                .andExpect(jsonPath("$[0].intervalCount").value(2))
+                .andExpect(jsonPath("$[0].unitName").value("years"))
                 .andExpect(jsonPath("$[0].notes").value(""));
 
         mvc.perform(get("/api/homes"))
@@ -106,6 +117,14 @@ class SampleTaskTest {
         assertEquals("Existing home", db.queryForObject("select name from house where id=1", String.class));
         assertEquals("Existing maintenance", db.queryForObject("select title from chore", String.class));
         assertEquals(0, db.queryForObject("select count(*) from sample_task", Integer.class));
+
+        config.target("12").load().migrate();
+        db.update("insert into sample_task(title,notes,notes_format) values('Existing','Text','1111')");
+        config.target("13").load().migrate();
+        assertEquals(1, db.queryForObject("""
+                select count(*) from sample_task where title='Existing' and notes='Text' and notes_format='1111'
+                and interval_count is null and unit_name is null
+                """, Integer.class));
     }
 
     private ResultActions write(MockMvc mvc, String path, String body) throws Exception {

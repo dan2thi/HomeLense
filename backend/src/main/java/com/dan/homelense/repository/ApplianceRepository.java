@@ -13,5 +13,6 @@ public interface ApplianceRepository extends JpaRepository<Appliance, Long> {
     void deleteForHouse(long houseId);
 
     Optional<Appliance> findByIdAndHouseId(long id, long houseId);
+    boolean existsByHouseIdAndGroupNameIgnoreCase(long houseId, String groupName);
     List<Appliance> findByHouseIdOrderByName(long houseId);
 }

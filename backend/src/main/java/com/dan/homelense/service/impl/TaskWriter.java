@@ -25,8 +25,7 @@ final class TaskWriter {
                 : tasks.findByIdAndHouseId(input.id(), houseId).orElseThrow(Rules::missing);
         String groupName = input.applianceId() == null ? name(input.groupName())
                 : appliances.findByIdAndHouseId(input.applianceId(), houseId).orElseThrow(Rules::missing).groupName;
-        check(input.intervalCount() >= 1 && input.intervalCount() <= 3650, "Check the repeat interval.");
-        check(Chore.supports(input.unitName()), "Choose a repeat unit.");
+        frequency(input.intervalCount(), input.unitName());
         check("fixed".equals(input.timing()) || "floating".equals(input.timing()), "Choose a schedule.");
 
         task.houseId = houseId;

@@ -2,7 +2,7 @@
 
 HomeLense is a shared household maintenance application for multiple homes and vehicles. A React client reads a snapshot of each home and sends changes to a Spring Boot service. One relational database holds the business data and uploaded files. The application can run locally or inside Home Assistant Ingress.
 
-This document describes the implementation at schema version V12. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
+This document describes the implementation at schema version V13. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
 
 ## Where to start
 
@@ -103,6 +103,7 @@ Paths below are relative to `api/`. Always send explicit `houseId` for scoped re
 | `POST vehicles`, `POST vehicle` | JSON `VehicleProfile`. Creation returns `{id}`. Editing uses `houseId` and `rev`. |
 | `DELETE homes/{id}` | Permanently deletes one home or vehicle, returns 204 |
 | `POST home/group/rename` | JSON `{currentName, newName}` |
+| `POST home/group/delete` | JSON `{groupName}` for an empty group in the selected home |
 | `POST home/group/icon` | Multipart `groupName` and one `file` for a custom group |
 | `GET home/group/icon/{id}` | PNG thumbnail scoped by `houseId` |
 | `POST appliance`, `POST task` | JSON `ApplianceRequest` or `TaskRequest` |
@@ -157,12 +158,13 @@ The dashboard splits snapshots by `home.vehicle`. Vehicles use the same cover, n
 - Inline rename rejects duplicate names ignoring case, updates the built-in map where applicable, synchronizes device and task groups, and rewrites matching historical entry group labels for that home. This is an explicit exception to ordinary historical snapshots.
 - A chore has zero or one appliance. `TaskWriter` derives linked chore groups from the same-house appliance. `ApplianceServiceImpl` updates linked chores when the device moves. Retiring a device keeps its tasks. Standalone tasks use their own group.
 - Group pages show grouped devices first and standalone jobs below. `groups.js` distinguishes archived one-time tasks with a completion from other archived tasks. All includes active and completed jobs. The Archived filter appears when relevant.
-- A task card in a group opens `TaskPage`. Other entry points can still open the task dialog. Both reuse `TaskFields` and `taskPayload` from `Editor.jsx`. Task history filters by task ID and uses `HistoryRow` from `Workspace.jsx`, newest first.
+- Empty defaults can be removed per home. The original slot maps to an empty display name in `home_group_names`, including after a rename. The server and client skip these slots. Custom groups disappear with their last item. Archived and completed tasks and retired appliances still count as linked items.
+- A task card in a group or Needs attention opens `TaskPage`. Other entry points can still open the task dialog. Both reuse `TaskFields` and `taskPayload` from `Editor.jsx`. Task history filters by task ID and uses `HistoryRow` from `Workspace.jsx`, newest first.
 - Tasks, appliances and sample tasks use the shared `RichNotes` field and ProseMirror schema. `notes` holds searchable text up to 10,000 UTF-16 units. Plain notes use null for `notesFormat`. Inline styles use a digit per unit combining bold (1), italic (2) and underline (4). Lists and links use a JSON string with optional `marks`, `lists` (one character per line for plain, bullet, numbered or continuation), and `links` (ordered ranges with an exclusive end and a web URL). `FormattedNotes` validates the metadata. Previews render through the same schema.
 
 ### Sample Tasks
 
-Sample tasks store a title and optional notes before an idea is scheduled for a home. The sidebar page loads the shared list separately, ordered by title and ID. Edits and deletes lock the sample row and check its revision. The list is available before home setup, stays outside plans and notifications, and survives individual home deletion.
+Sample tasks store a title, optional notes and an optional frequency. V13 adds nullable `interval_count` and `unit_name` columns. Both are null for existing ideas. When supplied, both fields must pass the same validation as scheduled tasks. The sidebar page loads the shared list separately, ordered by title and ID. Edits and deletes lock the sample row and check its revision. The list is available before home setup, stays outside plans and notifications, and survives individual home deletion.
 
 ### Scheduling, completion and undo
 

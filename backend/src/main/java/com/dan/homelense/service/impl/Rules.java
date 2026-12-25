@@ -1,6 +1,7 @@
 package com.dan.homelense.service.impl;
 
 import com.dan.homelense.dto.Upload;
+import com.dan.homelense.entity.Chore;
 import com.dan.homelense.entity.House;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -38,6 +39,10 @@ final class Rules {
     }
     static String name(String text) { return field(text,120,true); }
     static String notes(String text) { return field(text,1500,false); }
+    static void frequency(Integer intervalCount, String unitName) {
+        check(intervalCount != null && intervalCount >= 1 && intervalCount <= 3650, "Check the repeat interval.");
+        check(Chore.supports(unitName), "Choose a repeat unit.");
+    }
     static LocalDate valid(LocalDate date) {
         check(date!=null && date.getYear()>=1900 && date.getYear()<=2500,"Enter a valid date from 1900 to 2500.");
         return date;

@@ -28,6 +28,7 @@
   background: transparent;
   color: var(--green);
 }
+.group-pencil.danger { color: var(--danger); }
 form.group-title { flex-wrap: wrap; }
 .group-title input { width: min(260px, 100%); margin: 0; font-size: 20px; font-weight: 700; }
 .group-title small { flex-basis: 100%; color: var(--danger); }

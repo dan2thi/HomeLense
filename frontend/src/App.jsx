@@ -144,11 +144,11 @@ export default function App() {
         return
       }
       if (creating) go('Home')
-      if (page === 'Edit') go('Overview')
+      if (page === 'Edit' || path === 'home/group/delete') go('Overview')
       if (updated) {
         setHomes(updated)
         if (path === 'home/group/rename') setGroup(body.newName)
-        setNotice('Saved')
+        setNotice(path === 'home/group/delete' ? 'Group deleted' : 'Saved')
         return true
       } else {
         setError('Saved. Refresh to see the latest data.')
