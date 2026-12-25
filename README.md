@@ -1,6 +1,6 @@
 # HomeLense
 
-HomeLense keeps a maintenance plan, appliance register, service history and documents for multiple homes. [DOCS.md](DOCS.md) covers daily use.
+HomeLense keeps maintenance plans, service history and documents for homes and vehicles, plus an appliance register for each home. [DOCS.md](DOCS.md) covers daily use.
 
 ## Project layout
 
@@ -63,11 +63,11 @@ For frontend development, run `npm --prefix frontend run dev` in another termina
 
 Run the existing tests with `mvn -f backend/pom.xml test`. For an interactive test session, use `mvn -f backend/pom.xml spring-boot:test-run "-Dspring-boot.run.profiles=h2"`. The JAR includes the H2 driver and the dev profile. The in-memory h2 profile is test-only.
 
-Flyway creates the schema from `backend/src/main/resources/db/migration/V1__create_home_schema.sql`. The initial migration reserves an unconfigured house for the existing single-home API. The dashboard stays empty until you save the first home. No data is imported from an H2 database. Hibernate validates the schema at startup. For future changes, add a new numbered migration and leave previously applied files unchanged.
+Flyway creates the schema from `backend/src/main/resources/db/migration/V1__create_home_schema.sql`. The initial migration reserves an unconfigured house for the existing single-home API. The dashboard stays empty until you save a home or vehicle. No data is imported from an H2 database. Hibernate validates the schema at startup. For future changes, add a new numbered migration and leave previously applied files unchanged.
 
 ### Reset HomeLense data
 
-[scripts/db/reset-data.sql](scripts/db/reset-data.sql) works with both H2 and MariaDB. It permanently deletes every home's data, uploaded files, and the shared Sample Tasks list from the selected database. It preserves the schema, Flyway migration history, and generated ID counters. After the reset, the dashboard is empty and you can add a new home.
+[scripts/db/reset-data.sql](scripts/db/reset-data.sql) works with both H2 and MariaDB. It permanently deletes all home and vehicle data, uploaded files, and the shared Sample Tasks list from the selected database. It preserves the schema, Flyway migration history, and generated ID counters. After the reset, the dashboard is empty and you can add a new home or vehicle.
 
 Stop HomeLense and back up the database first. In IntelliJ's Database tool window or another SQL client, connect to the intended HomeLense database and select its schema. For local H2, check that the connection points to `data/homelense-dev.mv.db`. Run the whole SQL file on one connection with execution set to stop on the first error. If a statement fails before `COMMIT`, run `ROLLBACK` on the same connection. Disconnect the H2 client before restarting HomeLense.
 

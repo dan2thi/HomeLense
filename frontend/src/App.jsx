@@ -52,7 +52,9 @@ export default function App() {
   const data = homes?.find((h) => h.home.id === houseId)
   const overviewChild = overviewPages.includes(page)
   const inside = tabs.includes(page) || overviewChild
-  const setup = page === 'Add' || page === 'Edit'
+  const creating = page === 'Add' || page === 'Add vehicle'
+  const setup = creating || page === 'Edit'
+  const vehicle = creating ? page === 'Add vehicle' : data?.home.vehicle
   const samples = page === 'Sample Tasks'
   const pageError = error || (samples ? sampleLoadError : homeLoadError)
   useLayoutEffect(() => {
@@ -120,7 +122,7 @@ export default function App() {
     setError('')
     try {
       const sampleWrite = path === 'sample-tasks' || path.startsWith('sample-tasks/')
-      await save(path, body, sampleWrite ? null : data?.home)
+      await save(path, body, sampleWrite || creating ? null : data?.home)
       if (sampleWrite) {
         const updated = await loadSampleTasks().catch(() => null)
         close()
@@ -138,11 +140,11 @@ export default function App() {
         setHomes(updated ?? homes.filter(h => h.home.id !== houseId))
         setHouseId(null)
         go('Home')
-        setNotice('Home deleted')
+        setNotice(vehicle ? 'Vehicle deleted' : 'Home deleted')
         return
       }
-      if (path === 'homes') go('Home')
-      if (path === 'home') go('Overview')
+      if (creating) go('Home')
+      if (page === 'Edit') go('Overview')
       if (updated) {
         setHomes(updated)
         if (path === 'home/group/rename') setGroup(body.newName)
@@ -205,10 +207,10 @@ export default function App() {
           <header id="inside">
             <div className="wrap bar">
               <button className="back" onClick={() => go('Home')}>
-                ‹ All homes
+                ‹ All {vehicle ? 'vehicles' : 'homes'}
               </button>
               <nav>
-                {tabs.map((tab) => (
+                {tabs.filter(tab => !vehicle || tab !== 'Appliances').map((tab) => (
                   <button
                     className={page === tab || (overviewChild && tab === 'Overview') ? 'active' : ''}
                     key={tab}
@@ -233,11 +235,13 @@ export default function App() {
           {samples ? (
             <SampleTasks tasks={sampleTasks} edit={edit} busy={busy} loading={!sampleTasks && !pageError} />
           ) : !homes ? (
-            !pageError && 'Loading homes…'
+            !pageError && 'Loading homes and vehicles…'
           ) : setup ? (
             <HomeForm
-              data={page === 'Add' ? draft : data}
-              cancel={() => go(page === 'Add' ? 'Home' : 'Overview')}
+              key={page}
+              data={creating ? draft : data}
+              vehicle={vehicle}
+              cancel={() => go(creating ? 'Home' : 'Overview')}
               {...dialogProps}
             />
           ) : page === 'Overview' && data ? (
@@ -261,6 +265,7 @@ export default function App() {
               notifications={page === 'Notifications'}
               open={open}
               add={() => go('Add')}
+              addVehicle={() => go('Add vehicle')}
             />
           )}
         </main>

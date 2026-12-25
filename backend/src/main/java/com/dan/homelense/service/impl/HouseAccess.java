@@ -14,7 +14,13 @@ final class HouseAccess {
         this.houses = houses;
     }
 
-    // All writes for one home share a revision, including edits to child rows.
+    House changeHome(long houseId, long revision) {
+        House house = change(houseId, revision);
+        if (house.vehicle) throw Rules.missing();
+        return house;
+    }
+
+    // All writes for one home or vehicle share a revision, including edits to child rows.
     House change(long houseId, long revision) {
         House house = houses.findForUpdateById(houseId).orElseThrow(Rules::missing);
         if (house.revision != revision) {

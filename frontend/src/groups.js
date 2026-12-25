@@ -6,7 +6,7 @@ export const defaults = [
 ]
 
 const key = s => s.trim().toLowerCase()
-const builtIns = data => defaults.map(name => data.home.groupNames?.[name] ?? name)
+const builtIns = data => data.home.vehicle ? [] : defaults.map(name => data.home.groupNames?.[name] ?? name)
 export function groupNames(data) {
   const names = new Map()
   for (const name of [...builtIns(data), ...data.appliances.map(a => a.groupName),

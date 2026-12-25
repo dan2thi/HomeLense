@@ -1,6 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildGroups, status, visibleTask } from '../src/groups.js'
+import { buildGroups, groupNames, status, visibleTask } from '../src/groups.js'
+
+test('vehicle groups and suggestions come entirely from their tasks', () => {
+  const data = { home: { vehicle: true }, tasks: [], appliances: [] }
+  assert.deepEqual(groupNames(data), [])
+  assert.deepEqual(buildGroups(data), [])
+  data.tasks.push({ id: 1, groupName: 'Tires' }, { id: 2, groupName: 'tires' }, { id: 3, groupName: 'Safety' })
+  assert.deepEqual(groupNames(data), ['Tires', 'Safety'])
+  const groups = buildGroups(data)
+  assert.equal(groups[0].standalone.length, 2)
+  assert.equal(groups[1].builtIn, undefined)
+  data.tasks[2].groupName = 'Tires'
+  assert.deepEqual(groupNames(data), ['Tires'])
+})
 
 test('grouping retains active, completed and archived maintenance tasks', () => {
   const data = {

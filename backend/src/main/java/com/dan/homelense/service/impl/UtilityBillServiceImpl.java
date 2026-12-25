@@ -33,7 +33,7 @@ public class UtilityBillServiceImpl implements UtilityBillService {
     }
     @Override @Transactional(readOnly=true)
     public UtilityBillInput preview(long houseId, Upload upload) {
-        houses.findById(houseId).filter(h->h.configured).orElseThrow(Rules::missing);
+        houses.findById(houseId).filter(h -> h.configured && !h.vehicle).orElseThrow(Rules::missing);
         try {
             var text = reader.text(upload);
             var result = factory.select(text).parse(text);
@@ -73,7 +73,7 @@ public class UtilityBillServiceImpl implements UtilityBillService {
         check(cost != null && cost.scale() <= 2 && cost.abs().compareTo(new BigDecimal("99999999.99"))<=0, "Enter valid service charges.");
     }
     @Override public void save(long houseId,long revision,UtilityBillInput input,NamedUpload upload) {
-        if(!access.change(houseId, revision).configured) throw missing();
+        if(!access.changeHome(houseId, revision).configured) throw missing();
         validate(input);
         UtilityBill b = input.id()==null ? new UtilityBill() :
             bills.findByIdAndHouseId(input.id(),houseId).orElseThrow(Rules::missing);
@@ -103,7 +103,7 @@ public class UtilityBillServiceImpl implements UtilityBillService {
         }
     }
     @Override public void delete(long houseId,long revision,long id) {
-        if(!access.change(houseId,revision).configured) throw missing();
+        if(!access.changeHome(houseId, revision).configured) throw missing();
         bills.delete(bills.findByIdAndHouseId(id,houseId).orElseThrow(Rules::missing));
     }
     @Override @Transactional(readOnly=true)

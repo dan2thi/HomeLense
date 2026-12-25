@@ -23,5 +23,6 @@ public class House {
     public java.util.Map<String, String> groupNames=new java.util.LinkedHashMap<>();
     @Lob @Column(length = Integer.MAX_VALUE) public String coverPhoto;
     public boolean configured;
+    @Column(nullable=false) public boolean vehicle;
     public long changes;
 }

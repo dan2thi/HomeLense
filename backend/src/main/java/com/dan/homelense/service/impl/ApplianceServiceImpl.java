@@ -27,7 +27,7 @@ public class ApplianceServiceImpl implements ApplianceService {
 
     @Override
     public void save(long houseId, long revision, ApplianceRequest input) {
-        access.change(houseId, revision);
+        access.changeHome(houseId, revision);
         Appliance appliance = input.id() == null ? new Appliance()
                 : appliances.findByIdAndHouseId(input.id(), houseId).orElseThrow(Rules::missing);
         appliance.houseId = houseId;

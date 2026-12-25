@@ -1,4 +1,5 @@
 const icons = {
+  vehicle: <path d="M4 10l1.6-5A2 2 0 0 1 7.5 4h9a2 2 0 0 1 1.9 1L20 10M2 9l2 1h16l2-1M4 10l-1 2v6h18v-6l-1-2M4 18v2h3v-2m10 0v2h3v-2M6 14h2m8 0h2" />,
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />

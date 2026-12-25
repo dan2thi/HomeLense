@@ -27,7 +27,8 @@ public class RecordServiceImpl implements RecordService {
 
     @Override
     public void save(long houseId, long revision, RecordRequest input, Upload file) {
-        access.change(houseId, revision);
+        House house = access.change(houseId, revision);
+        if (house.vehicle && !"Documents".equals(input.kind())) throw missing();
         check(input.kind() != null && TYPES.contains(input.kind()), "Unknown record type.");
         HomeRecord record = input.id() == null ? new HomeRecord()
                 : records.findByIdAndHouseId(input.id(), houseId).orElseThrow(Rules::missing);

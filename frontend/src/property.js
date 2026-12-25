@@ -1,4 +1,13 @@
-// Address-based setup shared by the add and edit screens.
+export function vehicleSettings(home) {
+  const { make, model, year, color, licensePlate } = home.attributes || {}
+  return {
+    make, model, year, color, licensePlate,
+    nickname: home.name === [year, make, model].join(' ') ? '' : home.name,
+    zone: home.zone,
+    details: home.details,
+  }
+}
+
 const propertyTypes = ['House', 'Townhouse', 'Condo', 'Apartment']
 const uncertain = 'Don’t know',
   yesNo = ['Yes', 'No', uncertain]

@@ -118,6 +118,7 @@ main h2 {
 }
 .front .welcome {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
@@ -209,6 +210,14 @@ button.primary:hover,
   letter-spacing: -0.25px;
   margin: 0 0 15px;
   font-weight: 800;
+}
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dashboard-section + .dashboard-section {
+  margin-top: 32px;
 }
 .cards-homes {
   display: grid;
@@ -337,6 +346,7 @@ textarea:focus-visible {
 }
 .front .section-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
@@ -497,7 +507,13 @@ dialog a {
     height: 34px;
   }
   .front .welcome {
-    gap: 6px;
+    gap: 14px;
+  }
+  .dashboard-actions {
+    width: 100%;
+  }
+  .dashboard-actions button {
+    flex: 1;
   }
   .front .welcome h1 {
     font-size: 20px;

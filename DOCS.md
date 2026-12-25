@@ -10,11 +10,19 @@ Choose **Add home** or **Add your first home**. In **The basics**, enter the add
 
 To permanently remove a home and all its data, open **Manage**, choose **Delete home** below Notes and confirm **Delete permanently**.
 
+## Add a vehicle
+
+Choose **Add vehicle** beside **Add home**, or **Add your first vehicle** under **Your vehicles**. You can do this before adding a home. Enter the make, model and year. You can also add a color, license plate number, cover photo and notes. A nickname replaces the year, make and model as the title. Check the time zone for maintenance reminders and choose **Save vehicle**.
+
+Open the card under **Your vehicles**. Choose **Add task** and type a new group name, such as Tires. Saving the task creates the group. Future tasks can use an existing group or start another one. Vehicle groups have no built-in names or appliances. Use **Plan** to review upcoming work and **Documents** for registration, insurance, receipts and service attachments.
+
+Use **Manage** to edit the details or cover photo. **Delete vehicle** and **Delete permanently** remove the selected vehicle and all of its tasks, history, documents and files.
+
 ## Your dashboard
 
-The greeting follows the device clock. The dashboard counts overdue tasks, jobs due today through the next seven days, and saved homes. Average care takes the mean of the individual care scores of homes with at least one active task. A dash indicates that no score is available.
+The greeting follows the device clock. Overdue and due-soon totals include homes and vehicles. Due soon covers today through the next seven days. The Homes count includes only homes. Average care takes the mean of the individual scores of homes and vehicles with at least one active task. A dash indicates that no score is available.
 
-Use **Profile** to set a local name and **Notifications** to see the upcoming and overdue work for every home. The latter is an in-app list. Use **All homes** to switch properties or create another one.
+Use **Profile** to set a local name and **Notifications** to see the upcoming and overdue work for every home and vehicle. Use **All homes** or **All vehicles** to return to the dashboard.
 
 Use the sun and moon buttons at the bottom of the sidebar to switch between light and dark mode. On narrow screens they appear beside the HomeLense logo. The browser remembers your choice.
 

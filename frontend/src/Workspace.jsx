@@ -253,7 +253,7 @@ export default function Workspace({ data, page, edit, go }) {
           <div className="eyebrow">
             {data.home.name} / {fmt(data.today)}
           </div>
-          <h1>{titles[page]}</h1>
+          <h1>{records && data.home.vehicle ? 'Vehicle records' : titles[page]}</h1>
         </div>
         <button className="primary" onClick={() => edit(addType, {}, records ? documentKind : undefined)}>
           + Add {addType}

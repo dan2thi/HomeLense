@@ -1,8 +1,8 @@
 # HomeLense architecture
 
-HomeLense is a shared household maintenance application for multiple homes. A React client reads a snapshot of each home and sends changes to a Spring Boot service. One relational database holds the business data and uploaded files. The application can run locally or inside Home Assistant Ingress.
+HomeLense is a shared household maintenance application for multiple homes and vehicles. A React client reads a snapshot of each home and sends changes to a Spring Boot service. One relational database holds the business data and uploaded files. The application can run locally or inside Home Assistant Ingress.
 
-This document describes the implementation at schema version V11. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
+This document describes the implementation at schema version V12. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
 
 ## Where to start
 
@@ -62,11 +62,11 @@ All people with access share the same homes and write permissions. The browser d
 
 ### Read model
 
-[App.jsx](frontend/src/App.jsx) calls `loadHomes()` on mount. `GET api/homes` returns configured houses ordered by ID, each as a [HomeSnapshot](backend/src/main/java/com/dan/homelense/dto/HomeSnapshot.java).
+[App.jsx](frontend/src/App.jsx) calls `loadHomes()` on mount. `GET api/homes` returns configured homes and vehicles ordered by ID, each as a [HomeSnapshot](backend/src/main/java/com/dan/homelense/dto/HomeSnapshot.java).
 
 ```text
 HomeSnapshot
-  home          House including id, revision, zone, attributes, groupNames, coverPhoto
+  home          House including id, revision, vehicle, zone, attributes, groupNames, coverPhoto
   today         ISO date in this home's time zone
   tasks         Chore[] ordered by due date then title
   appliances    Appliance[] ordered by name
@@ -100,7 +100,8 @@ Paths below are relative to `api/`. Always send explicit `houseId` for scoped re
 | --- | --- |
 | `GET homes`, `GET state` | Snapshot list or individual snapshot |
 | `POST homes`, `POST home` | JSON `Profile`. Creation returns `{id}` and takes no house or revision query. |
-| `DELETE homes/{id}` | Permanently deletes one house, returns 204 |
+| `POST vehicles`, `POST vehicle` | JSON `VehicleProfile`. Creation returns `{id}`. Editing uses `houseId` and `rev`. |
+| `DELETE homes/{id}` | Permanently deletes one home or vehicle, returns 204 |
 | `POST home/group/rename` | JSON `{currentName, newName}` |
 | `POST home/group/icon` | Multipart `groupName` and one `file` for a custom group |
 | `GET home/group/icon/{id}` | PNG thumbnail scoped by `houseId` |
@@ -131,6 +132,8 @@ V1 inserts a placeholder home. `HomeServiceImpl.add` can reuse ID 1 only while i
 
 `HomeServiceImpl.delete` locks and checks the home, then removes service entries, records, chores, appliances, rooms, paints and bills before removing the house. Room mappings must go before referenced paints. Database cascades remove dependent files, photos and room mappings. JPA manages house maps. Bulk repository deletes bypass entity lifecycle callbacks. Check explicit deletion order and SQL cascades together whenever adding storage.
 
+V12 adds a non-null `house.vehicle` flag with a false default for all existing rows. Creating a vehicle allocates a new ID, leaving the legacy setup row available. The flag stays fixed. Each vehicle stores make, model, year, color and licensePlate as validated attributes. The shared snapshot includes these details and the cover for everyone with app access. Separate profile endpoints reject edits for the other type.
+
 ## Feature behavior
 
 ### Navigation, home setup and dashboard
@@ -141,7 +144,11 @@ The in-home tabs are Overview, Plan and Appliances. Overview renders `HomeDetail
 
 `HomeForm` handles Add and Edit. Creation needs address and year built. Name defaults to the address, zone defaults to `America/Regina`. `property.js` supplies settings and applicability rules. `HomeForm.visible` removes hidden answers from the submitted attribute map. Supplying a map replaces the previous map, so adding a field requires checking both hydration and submission. Home details never generate a task list. Manage opens editing and the permanent-delete confirmation.
 
-Dashboard counts use active chores. Overdue means `due < today`. Due soon includes today through `today + 7 days`. Care is the rounded percentage of active chores that are not overdue. A home without active chores has no score. The dashboard averages only available home scores, with equal weight per home. The greeting uses the device clock. Scheduling uses the server's per-home `today`, which remains unchanged until data is refreshed.
+Dashboard counts use active chores. Overdue means `due < today`. Due soon includes today through `today + 7 days`. Care is the rounded percentage of active chores that are not overdue. A home without active chores has no score. The dashboard averages available scores across homes and vehicles, with equal weight per entry. The greeting uses the device clock. Scheduling uses the server's per-home `today`, which remains unchanged until data is refreshed.
+
+### Vehicles
+
+The dashboard splits snapshots by `home.vehicle`. Vehicles use the same cover, notes, time zone, revision check, Plan, group icons, task history, document and deletion flows as homes. Only Overview and Plan appear in vehicle navigation. Groups come from vehicle tasks alone. Even names that match a built-in home group are custom. Vehicle snapshots return empty appliance, paint, room and utility collections. Those features reject vehicle writes.
 
 ### Groups, appliances and chores
 

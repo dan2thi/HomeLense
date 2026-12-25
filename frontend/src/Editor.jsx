@@ -156,7 +156,7 @@ export function TaskFields({ item: t, data, busy }) {
         <Field name="title" label="Task" value={t.title} wide required />
         <GroupField data={data} group={t.groupName} linked={linked} />
         <DatePicker today={data.today} name="due" label="Next due" value={due} onChange={setDue} required />
-        <Select
+        {!data.home.vehicle && <Select
           name="applianceId"
           label="Appliance"
           wide
@@ -164,7 +164,7 @@ export function TaskFields({ item: t, data, busy }) {
             .map(a => [a.id, a.name + ' (' + a.groupName + ')'])]}
           onChange={e => setDeviceId(Number(e.target.value))}
           value={t.applianceId}
-        />
+        />}
         <Field
           name="intervalCount"
           type="number"
@@ -311,7 +311,7 @@ const editors = {
 export function taskPayload(fd, item) {
   const payload = { ...Object.fromEntries(fd), id: item.id }
   for (const key of ['intervalCount', 'applianceId', 'seasonMask'])
-    payload[key] = payload[key] === '' ? null : Number(payload[key])
+    payload[key] = payload[key] == null || payload[key] === '' ? null : Number(payload[key])
   payload.due = rollForward(payload.due, payload.seasonMask)
   payload.archived = fd.has('archived')
   return payload
