@@ -84,9 +84,9 @@ Select a month, or use Previous and Next to change years. Projected dates are es
 * **From scheduled date** keeps seasonal work on its schedule. A yearly job due on 15 September and completed on 1 October is due the following 15 September. Missed cycles are skipped.
 * **Once** archives a job after it is completed.
 
-Use **Log work** to enter a completion date, cost in CAD, time in minutes, person or contractor, notes and optional attachments. Use Add to select up to ten PDF, JPEG or PNG files of up to 5 MB each. Remove any unwanted files before saving. Log only one completion per task per day and enter dates in chronological order.
+Use **Log work** to enter a completion date, cost in CAD, time in minutes, person or contractor, notes and optional attachments. Use **Add** or drop files into the **Attachments** area to select up to ten PDF, JPEG or PNG files of up to 5 MB each. Remove any unwanted files before saving. Log only one completion per task per day and enter dates in chronological order.
 
-Select a logged entry in the task’s **History** to open its details and download attachments. **Undo** removes the latest completion and its attachments and restores the previous due date. Check the task after undoing if you edited it in the meantime.
+Select a logged entry in the task’s **History** to open its details. Select an attachment at the bottom of the entry or inside its details to preview it. **Undo** removes the latest completion and its attachments and restores the previous due date. Check the task after undoing if you edited it in the meantime.
 
 ## Appliances and records
 
@@ -94,7 +94,11 @@ The **Appliances** tab lists devices under each group. Search or filter by group
 
 The calendar download contains a snapshot of the next date for each active job, with an alarm. Calendar clients handle imported reminders differently. The file does not update automatically, and repeated imports may produce duplicates.
 
-Open **Documents** under Home Properties to add receipts and warranties, search current records, or find archived ones. Files from logged work appear under **Files from service history**.
+Open **Documents** under Home or Vehicle Properties to add receipts and warranties, search current records, or find archived ones. Use **Add** or drop PDFs, JPEGs or PNGs into the attachment area when creating or editing a record. Each record holds up to ten files at 5 MB each. Download saved attachments from the record list or the edit dialog. Files from logged work appear under **Files from service history**.
+
+### Preview and download files
+
+Select an attachment name or a saved paint photo to open the preview drawer. Use **Previous** and **Next** to move through a PDF one page at a time. Click the dimmed background, press Escape or choose **Close** to dismiss the drawer. The download icon beside each attachment saves the original file.
 
 ## Privacy and recovery
 

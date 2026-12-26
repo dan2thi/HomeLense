@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import Icon from './Icon'
 import AttachmentPicker, {MAX_ATTACHMENTS, MAX_ATTACHMENT_BYTES} from './AttachmentPicker'
+import { AttachmentDownload, AttachmentPreviewButton } from './AttachmentPreview'
 import { Dialog } from './Editor'
 import './paint.css'
 
@@ -150,12 +151,15 @@ function Gallery({paint, houseId, submit, confirm, busy}) {
       {photos.map(photo => {
         const url = 'api/paint/'+paint.id+'/photos/'+photo.id+'?houseId='+houseId
         return <div className="attachment-tile" key={photo.id} title={photo.fileName}>
-          <a className="attachment-preview" href={url} target="_blank" rel="noreferrer" aria-label={'View '+photo.fileName}>
+          <AttachmentPreviewButton className="attachment-preview" href={url} name={photo.fileName} image>
             <img src={url} alt={photo.fileName} loading="lazy"/>
-          </a>
+          </AttachmentPreviewButton>
           <button className="attachment-remove" type="button" disabled={busy} aria-label={'Remove '+photo.fileName}
             onClick={() => confirm('photo',paint,photo)}>×</button>
-          <small>{photo.fileName}</small>
+          <div className="paint-attachment-caption">
+            <small>{photo.fileName}</small>
+            <AttachmentDownload href={url} name={photo.fileName} />
+          </div>
         </div>
       })}
       {photos.length < MAX_ATTACHMENTS && <button type="button" className="attachment-add" disabled={busy} onClick={() => input.current.click()}>

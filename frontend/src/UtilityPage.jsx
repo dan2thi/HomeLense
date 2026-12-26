@@ -4,6 +4,7 @@ import { previewUtilityBill } from './api'
 import { utilityKinds, chartUsage, displayUnit, billsForYear, availableYears } from './utilities'
 import DatePicker from './DatePicker'
 import Icon from './Icon'
+import { AttachmentLink } from './AttachmentPreview'
 import { Dialog } from './Editor'
 import './utilities.css'
 
@@ -180,7 +181,7 @@ export default function UtilityPage({data,go,submit,busy,error,clearError}) {
           <td>{number(b.usage)} {displayUnit(b.unit)}</td>
           {kind==='ELECTRICITY'&&<td>{money(b.electricityCost)}</td>}
           {kind==='WATER'&&<><td>{money(b.waterCost)}</td><td>{money(b.sewerCost)}</td><td>{money(b.infrastructureCost)}</td></>}
-          <td>{b.fileName?<a href={'api/utility/'+b.id+'/file?houseId='+data.home.id} download>Download</a>:'—'}</td>
+          <td>{b.fileName ? <AttachmentLink href={'api/utility/'+b.id+'/file?houseId='+data.home.id} name={b.fileName} /> : '—'}</td>
           <td><div className="utility-row-actions"><button disabled={inactive} className="paint-icon" aria-label={'Edit bill '+period(b)} onClick={()=>{close();setReview({item:b})}}><Icon name="edit" size={17}/></button>
           <button disabled={inactive} className="paint-icon paint-danger" aria-label={'Delete bill '+period(b)} onClick={()=>{clearError();setDeletion(b)}}><Icon name="trash" size={17}/></button></div></td>
         </tr>)}</tbody>

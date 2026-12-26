@@ -350,6 +350,10 @@ form .line {
   border-radius: 14px;
 }
 .attachment-picker legend { padding: 0 5px; font-size: 13px; font-weight: 650; }
+.attachment-picker[data-dragging='true'] {
+  border-color: var(--green);
+  background: var(--accent-soft);
+}
 .attachment-picker input[hidden] { display: none; }
 .attachment-tiles { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
 .attachment-tile { position: relative; width: 94px; min-width: 0; }

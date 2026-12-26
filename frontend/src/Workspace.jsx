@@ -4,6 +4,8 @@ import { buildGroups } from './groups'
 import Icon from './Icon'
 import Plan from './Plan'
 import { NotesPreview } from './RichNotes'
+import { RecordAttachmentLinks } from './AttachmentPicker'
+import { AttachmentLink } from './AttachmentPreview'
 
 function TaskRow({ task: t, data, edit, appliance }) {
   const late = t.due < data.today && !t.archived
@@ -50,9 +52,9 @@ export function HistoryAttachments({ entry, houseId }) {
   if (!entry.fileName && !entry.attachments?.length) return null
   return (
     <div className="history-attachments">
-      {entry.fileName && <a href={base + query} download>Download receipt or photo</a>}
+      {entry.fileName && <AttachmentLink href={base + query} name={entry.fileName} />}
       {entry.attachments?.map(file => (
-        <a key={file.id} href={base + '/' + file.id + query} download>{file.fileName}</a>
+        <AttachmentLink key={file.id} href={base + '/' + file.id + query} name={file.fileName} />
       ))}
     </div>
   )
@@ -163,11 +165,7 @@ function Records({ data, edit, historyRow }) {
                 </small>
               )}
               <p className="note">{r.notes}</p>
-              {r.fileName && (
-                <a href={'api/record/' + r.id + '/file?houseId=' + data.home.id} download>
-                  Download attachment
-                </a>
-              )}
+              <RecordAttachmentLinks record={r} houseId={data.home.id} />
             </div>
             <b>{r.amount == null ? '' : money(r.amount)}</b>
             <button onClick={() => edit('record', r, documentKind)}>Edit</button>

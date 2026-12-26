@@ -21,4 +21,8 @@ final class Attachments {
                         ContentDisposition.attachment().filename(file.name(), java.nio.charset.StandardCharsets.UTF_8).build().toString())
                 .body(file.content());
     }
+
+    static ResponseEntity<byte[]> serve(Attachment file, Integer previewPage) {
+        return previewPage == null ? download(file) : AttachmentPreview.render(file, previewPage);
+    }
 }

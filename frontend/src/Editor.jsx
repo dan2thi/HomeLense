@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import DatePicker from './DatePicker'
-import AttachmentPicker from './AttachmentPicker'
+import AttachmentPicker, { MAX_ATTACHMENTS, RecordAttachmentLinks } from './AttachmentPicker'
 import { RichNotes, NotesPreview } from './RichNotes'
 import { groupNames } from './groups'
 import { addDays, fmt, repeat, inSeason, monthLabels, rollForward } from './calendar'
@@ -98,14 +98,6 @@ function Flag({ item, name, label }) {
       {label}
     </label>
   ) : null
-}
-function FileField() {
-  return (
-    <label className="wide">
-      Attachment · PDF, JPG or PNG up to 5 MB
-      <input type="file" name="file" accept="application/pdf,image/png,image/jpeg" />
-    </label>
-  )
 }
 function Cost(props) {
   return <Field type="number" min={0} step={0.01} max={99999999} {...props} />
@@ -249,8 +241,9 @@ export const recordTypes = {
   Utilities: ['Bill description', 'Utility', 'Provider'],
   Paint: ['Room and surface', 'Colour, code and finish', 'Brand'],
 }
-function RecordFields({ item: r, data, kind }) {
+function RecordFields({ item: r, data, kind, files, setFiles, busy }) {
   const [title, category, provider] = recordTypes[kind]
+  const remaining = MAX_ATTACHMENTS - (r.attachments?.length ?? 0) - (r.fileName ? 1 : 0)
   return (
     <div className="grid">
       <Field name="title" label={title} value={r.title} wide required />
@@ -281,13 +274,11 @@ function RecordFields({ item: r, data, kind }) {
         </>
       )}
       <Notes item={r} />
-      {r.fileName ? (
-        <a href={'api/record/' + r.id + '/file?houseId=' + data.home.id} download>
-          Download current file
-        </a>
-      ) : (
-        <FileField />
-      )}
+      {remaining < MAX_ATTACHMENTS && <div className="wide">
+        <small>Saved attachments</small>
+        <RecordAttachmentLinks record={r} houseId={data.home.id} />
+      </div>}
+      {remaining > 0 && <AttachmentPicker items={files} setItems={setFiles} busy={busy} limit={remaining} />}
       <Flag name="archived" item={r} label="Archive record" />
     </div>
   )
@@ -356,6 +347,7 @@ export function Editor({ type, item, kind, data, submit, clearError, ...dialog }
       fd.set('kind', kind)
       fd.set('archived', String(fd.has('archived')))
       if (item.id) fd.set('id', item.id)
+      for (const { file } of files) fd.append('attachments', file, file.name)
       return submit('record', fd)
     }
     if (type === 'task') return submit(type, taskPayload(fd, item))

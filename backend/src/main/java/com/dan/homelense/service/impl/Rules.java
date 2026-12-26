@@ -1,5 +1,6 @@
 package com.dan.homelense.service.impl;
 
+import com.dan.homelense.dto.NamedUpload;
 import com.dan.homelense.dto.Upload;
 import com.dan.homelense.entity.Chore;
 import com.dan.homelense.entity.House;
@@ -23,6 +24,22 @@ final class Rules {
             case "application/pdf" -> ".pdf";
             default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Attach a PDF, JPG or PNG.");
         };
+    }
+
+    static void validateUpload(Upload upload) {
+        check(upload != null && upload.content() != null && upload.content().length > 0
+                && upload.content().length <= 5 * 1024 * 1024, "Choose a file up to 5 MB.");
+        extension(upload);
+    }
+
+    static String safeName(NamedUpload named) {
+        String name = java.util.Objects.toString(named.name(), "").replace('\\', '/');
+        name = name.substring(name.lastIndexOf('/') + 1)
+                .replaceAll("[\\p{Cntrl}\\p{Cf}<>:\"/\\\\|?*]", "_").strip();
+        int dot = name.lastIndexOf('.');
+        if (dot >= 0) name = name.substring(0, dot).strip();
+        if (name.isBlank() || name.equals(".")) name = "attachment";
+        return name.substring(0, Math.min(140, name.length())) + extension(named.upload());
     }
 
     static LocalDate today(House house) {
