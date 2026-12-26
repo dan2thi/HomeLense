@@ -70,11 +70,13 @@ export default function TaskPage({ data, taskId, group, go, edit, busy, error, s
             if (!busy) submit('task', taskPayload(new FormData(event.currentTarget), task))
           }}>
           <fieldset disabled={busy} className="task-fields">
-            <TaskFields item={task} data={data} busy={busy}/>
+            <TaskFields item={task} data={data} busy={busy} showSnooze/>
             {error && <div className="error" role="alert">{error}</div>}
             <div className="actions space">
               <button className="primary">Save changes</button>
               <button type="button" onClick={() => setReset(n => n + 1)}>Reset changes</button>
+              {history.length === 0 && <button type="button" className="danger task-delete"
+                onClick={() => edit('deleteTask', task)}>Delete task</button>}
             </div>
           </fieldset>
         </form>

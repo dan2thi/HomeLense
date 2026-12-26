@@ -15,6 +15,7 @@ import static com.dan.homelense.service.impl.Rules.*;
 public class TaskServiceImpl implements TaskService {
     private final HouseAccess access;
     private final TaskWriter taskWriter;
+    private final GroupIcons icons;
     private final ChoreRepository tasks;
     private final ServiceEntryRepository entries;
     private final ReceiptRepository receipts;
@@ -22,12 +23,14 @@ public class TaskServiceImpl implements TaskService {
 
     public TaskServiceImpl(HouseAccess access,
             TaskWriter taskWriter,
+            GroupIcons icons,
             ChoreRepository tasks,
             ServiceEntryRepository entries,
             ReceiptRepository receipts,
             ServiceAttachmentRepository attachments) {
         this.access = access;
         this.taskWriter = taskWriter;
+        this.icons = icons;
         this.tasks = tasks;
         this.entries = entries;
         this.receipts = receipts;
@@ -38,6 +41,16 @@ public class TaskServiceImpl implements TaskService {
     public void save(long houseId, long revision, TaskRequest input) {
         access.change(houseId, revision);
         taskWriter.save(input, houseId);
+    }
+
+    @Override
+    public void delete(long houseId, long revision, long id) {
+        access.change(houseId, revision);
+        var task = tasks.findByIdAndHouseId(id, houseId).orElseThrow(Rules::missing);
+        check(!entries.existsByHouseIdAndTaskId(houseId, id),
+                "This task has maintenance history. Archive it to keep its history.");
+        tasks.delete(task);
+        icons.removeIfUnused(houseId, task.groupName);
     }
 
     @Override

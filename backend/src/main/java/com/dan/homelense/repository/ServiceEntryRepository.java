@@ -13,5 +13,6 @@ public interface ServiceEntryRepository extends JpaRepository<ServiceEntry, Long
     void deleteForHouse(long houseId);
 
     Optional<ServiceEntry> findByIdAndHouseId(long id, long houseId);
+    boolean existsByHouseIdAndTaskId(long houseId, long taskId);
     List<ServiceEntry> findByHouseIdOrderByDoneDescIdDesc(long houseId);
 }

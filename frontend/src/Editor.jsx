@@ -3,7 +3,7 @@ import DatePicker from './DatePicker'
 import AttachmentPicker, { MAX_ATTACHMENTS, RecordAttachmentLinks } from './AttachmentPicker'
 import { RichNotes, NotesPreview } from './RichNotes'
 import { groupNames } from './groups'
-import { addDays, fmt, repeat, inSeason, monthLabels, rollForward } from './calendar'
+import { addDays, fmt, repeat, inSeason, monthLabels, rollForward, snoozeDate } from './calendar'
 
 export function Dialog({ title, children, close, busy, error, onSave, submitText, destructive, canSave = true }) {
   const modal = useRef(null)
@@ -151,7 +151,32 @@ export function RepeatFields({ item, optional = false }) {
   )
 }
 
-export function TaskFields({ item: t, data, busy }) {
+const snoozeOptions = [
+  ['days', 'd', [1, 3, 5]],
+  ['weeks', 'wk', [1, 2, 3]],
+  ['months', 'mo', [1, 3, 6]],
+]
+
+function Snooze({ due, today, mask, change }) {
+  return (
+    <div className="wide task-snooze" role="group" aria-label="Snooze">
+      <span>Snooze</span>
+      {snoozeOptions.map(([unit, suffix, amounts]) => (
+        <div key={unit}>
+          {amounts.map(amount => {
+            const next = snoozeDate(due, today, unit, amount, mask)
+            const label = amount + ' ' + (amount === 1 ? unit.slice(0, -1) : unit)
+            return <button type="button" key={amount} disabled={!next}
+              aria-label={'Snooze by ' + label} title={next ? fmt(next) : 'Date beyond 2500'}
+              onClick={() => change(next)}>+{amount}{suffix}</button>
+          })}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function TaskFields({ item: t, data, busy, showSnooze = false }) {
   const [mask, setMask] = useState(t.seasonMask ?? 0)
   const [due, setDue] = useState(t.due || data.today)
   const [deviceId, setDeviceId] = useState(t.applianceId)
@@ -162,6 +187,7 @@ export function TaskFields({ item: t, data, busy }) {
         <Field name="title" label="Task" value={t.title} wide required />
         <GroupField data={data} group={t.groupName} linked={linked} />
         <DatePicker today={data.today} name="due" label="Next due" value={due} onChange={setDue} required />
+        {showSnooze && <Snooze due={due} today={data.today} mask={mask} change={setDue} />}
         {!data.home.vehicle && <Select
           name="applianceId"
           label="Appliance"
@@ -311,6 +337,12 @@ export function taskPayload(fd, item) {
 export function Editor({ type, item, kind, data, submit, clearError, ...dialog }) {
   const [dateError, setDateError] = useState('')
   const [files, setFiles] = useState([])
+  if (type === 'deleteTask') {
+    return <Dialog {...dialog} title="Delete task?" submitText="Delete task" destructive
+      onSave={() => submit('task/' + item.id + '/delete', {})}>
+      <p className="note">Permanently delete “{item.title}” from {data.home.name}? This cannot be undone.</p>
+    </Dialog>
+  }
   if (type === 'deleteGroup') {
     return <Dialog {...dialog} title="Delete group?" submitText="Delete group" destructive
       onSave={() => submit('home/group/delete', { groupName: item.name })}>

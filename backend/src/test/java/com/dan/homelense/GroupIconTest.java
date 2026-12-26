@@ -105,5 +105,25 @@ class GroupIconTest {
                 {"id":1,"name":"Drill","groupName":"Interior"}
                 """);
         mvc.perform(get(url+1)).andExpect(status().isNotFound());
+        checkTaskDeletion(task, png);
+    }
+
+    private void checkTaskDeletion(String task, byte[] png) throws Exception {
+        save("task", task.formatted("null", "Garage"));
+        save("task", task.formatted("null", "Garage"));
+        upload(1, revision(), "Garage", "image/png", png).andExpect(status().isOk());
+        var ids = db.queryForList("select id from chore where house_id=1 and group_name='Garage' order by id", Long.class);
+        String first = "task/" + ids.getFirst() + "/delete";
+        long rev = revision();
+        mvc.perform(post("/api/"+first+"?houseId=2&rev=0").header("X-HomeLense","1"))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/api/"+first+"?houseId=1&rev="+(rev-1)).header("X-HomeLense","1"))
+                .andExpect(status().isConflict());
+        assertEquals(rev, revision());
+        assertEquals(0, db.queryForObject("select revision from house where id=2", Long.class));
+        save(first, "{}");
+        assertEquals(1, db.queryForObject("select count(*) from group_icon where group_name='Garage'", Integer.class));
+        save("task/" + ids.getLast() + "/delete", "{}");
+        assertEquals(0, db.queryForObject("select count(*) from group_icon where group_name='Garage'", Integer.class));
     }
 }

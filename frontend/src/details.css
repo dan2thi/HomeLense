@@ -13,7 +13,15 @@
 .hd-top, .hd-actions { flex-wrap: wrap; }
 .hd-top { justify-content: space-between; margin-bottom: 24px; }
 .hd-top p { margin-top: 8px; }
-.group-heading { min-width: 0; max-width: 100%; }
+.group-header { display: flex; align-items: center; gap: 24px; min-width: 0; max-width: 100%; }
+.group-heading { min-width: 0; }
+.group-cover {
+  width: clamp(90px, 25vw, 168px);
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 14px;
+  flex: none;
+}
 .group-title { display: flex; align-items: center; gap: 8px; padding: 0; }
 .group-title h1 { min-width: 0; }
 .group-pencil {
@@ -135,6 +143,26 @@ img.hd-icon, .group-icon-picker .attachment-preview img { object-fit: contain; }
 .task-page .task-details h2 { margin: 0 0 18px; }
 .task-details form { padding: 0; }
 .task-fields { border: none; padding: 0; margin: 0; min-inline-size: 0; }
+.task-delete { margin-left: auto; }
+.task-delete:hover { color: var(--danger); background: var(--danger-soft); }
+.task-snooze {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  min-width: 0;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 650;
+}
+.task-snooze > div { display: flex; flex: 1; gap: 6px; }
+.task-snooze button { flex: 1; padding: 6px 10px; border-radius: 20px; font-size: 13px; }
+.task-snooze button:hover { border-color: var(--accent-edge); }
+.task-snooze button:disabled { cursor: not-allowed; }
+@media (max-width: 960px) {
+  .task-snooze { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
 .task-history-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 32px 0 14px; }
 .task-page .task-history-heading h2 { margin: 0; }
 .task-history-heading button { border-radius: 24px; }
@@ -164,6 +192,9 @@ img.hd-icon, .group-icon-picker .attachment-preview img { object-fit: contain; }
   .hd-linked { margin-left: 12px; padding-left: 12px; border-left: 2px solid var(--accent-edge); }
 }
 @media (max-width: 540px) {
+  .group-header { gap: 12px; width: 100%; }
+  .group-heading { flex: 1; }
+  .task-delete { margin-left: 0; }
   .hd-group .hd-row { align-items: flex-start; flex-direction: column; gap: 7px; }
   .hd-group-tile:has(.hd-icon-edit) .hd-row { padding-right: 0; }
   .hd-groups { gap: 9px; }
