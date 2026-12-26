@@ -8,7 +8,7 @@ export function vehicleSettings(home) {
   }
 }
 
-const propertyTypes = ['House', 'Townhouse', 'Condo', 'Apartment']
+const propertyTypes = ['House', 'Townhouse', 'Condo', 'Apartment', 'Basement']
 const uncertain = 'Don’t know',
   yesNo = ['Yes', 'No', uncertain]
 const attributes = [
@@ -81,17 +81,21 @@ function initialSettings(h) {
 }
 function showRules(values) {
   const exterior = !isBlock(values.propertyType),
-    yard = values.propertyType === 'House'
+    yard = values.propertyType === 'House',
+    hasPoolSection = yard,
+    hasCrawlSection = yard || values.propertyType === 'Townhouse'
   return {
     exterior,
     yard,
-    pool: exterior && !!values.pool,
-    poolCompany: exterior && !!values.pool && values.poolBy === 'Company',
+    hasPoolSection,
+    hasCrawlSection,
+    pool: hasPoolSection && !!values.pool,
+    poolCompany: hasPoolSection && !!values.pool && values.poolBy === 'Company',
     lawn: yard && !!values.lawn,
     lawnDIY: yard && !!values.lawn && values.lawnBy === 'DIY',
     lawnCompany: yard && !!values.lawn && values.lawnBy === 'Company',
     mulch: yard && !!values.mulch,
-    crawl: exterior && !!values.crawl,
+    crawl: hasCrawlSection && !!values.crawl,
     pestCompany: values.pest === 'Company',
   }
 }

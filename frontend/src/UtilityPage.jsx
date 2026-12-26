@@ -12,11 +12,11 @@ const number = value => Number(value).toLocaleString('en-CA', {maximumFractionDi
 const shortDate = date => fmt(date, {month:'short',day:'numeric'})
 const period = b => shortDate(b.periodStart) + ' – ' + shortDate(b.periodEnd)
 const series = {
-  usage: [{key:'usage', label:'Usage', color:'var(--chart-teal)', value:chartUsage}],
-  electricity: [{key:'electricityCost',label:'Electricity',color:'var(--chart-teal)'}],
+  usage: [{key:'usage', label:'Usage', color:'var(--chart-blue)', value:chartUsage}],
+  electricity: [{key:'electricityCost',label:'Electricity',color:'var(--chart-orange)'}],
   water: [
     {key:'waterCost',label:'Water + service charge',color:'var(--chart-teal)'},
-    {key:'sewerCost',label:'Sewer + service charge',color:'var(--chart-blue)'},
+    {key:'sewerCost',label:'Sewer + service charge',color:'var(--chart-purple)'},
     {key:'infrastructureCost',label:'Infrastructure',color:'var(--chart-gold)'},
   ]
 }

@@ -27,6 +27,8 @@ function visible(values) {
   const result = { ...values }
   for (const [rule, keys] of Object.entries({
     exterior: ['pool', 'crawl', 'humidifier', 'gutters', 'basement'],
+    hasPoolSection: ['pool', 'poolBy', 'poolCompany'],
+    hasCrawlSection: ['crawl', 'crawlType', 'dehumidifier'],
     pool: ['poolBy'],
     poolCompany: ['poolCompany'],
     yard: ['lawn', 'mulch', 'irrigation'],
@@ -137,7 +139,7 @@ function HomeFields({ v, field, today, update, change }) {
           {number('hvac', 'HVAC systems')}
         </div>
       </Card>
-      {rules.exterior && (
+      {rules.hasPoolSection && (
         <Card title="Pool">
           {toggle('pool', 'Does it have a pool?')}
           {rules.pool && choice('poolBy', 'Serviced by', ['DIY', 'Company'], 'segmented')}
@@ -193,7 +195,7 @@ function HomeFields({ v, field, today, update, change }) {
           </Card>
         </>
       )}
-      {rules.exterior && (
+      {rules.hasCrawlSection && (
         <Card title="Crawl space">
           {toggle('crawl', 'Does it have a crawl space?')}
           {rules.crawl && (

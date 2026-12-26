@@ -35,5 +35,7 @@
 .utility-chart {
   --chart-teal: light-dark(#087b72, #56c9b5);
   --chart-blue: light-dark(#5085b2, #8bbded);
+  --chart-purple: light-dark(#7654b3, #ac8de0);
+  --chart-orange: light-dark(#bc570d, #f49a54);
   --chart-gold: light-dark(#c39246, #e1b774);
 }

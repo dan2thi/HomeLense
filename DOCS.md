@@ -4,7 +4,7 @@ Choose **Add home** or **Add your first home**. In **The basics**, enter the add
 
 * **Size (sq ft)** is the home size in square feet. If you entered square metres before the update, open **Manage** and replace the number manually. The update keeps the original number.
 * **Cover photo** accepts JPEG, PNG or WebP up to 15 MB. HomeLense crops the centre to 800 × 500 and stores a JPEG with the home. Use **Change photo** or **Remove** to update it.
-* **Property type** changes which questions appear. Townhouses skip lawn, mulch and irrigation. Condos and apartments also skip the pool, crawl space and exterior sections. Hidden details are excluded when you save.
+* **Property type** changes which questions appear. Townhouses skip pool, lawn, mulch and irrigation. Basements, condos and apartments skip pool, lawn, crawl space and mulch. Condos and apartments also skip other exterior questions. Hidden details are excluded when you save.
 * **Lawn** and **Mulch** store service details for reference.
 * Choose **Save home**, then open the home to add maintenance tasks. Editing home details leaves existing tasks and history unchanged.
 
