@@ -2,7 +2,7 @@
 
 HomeLense is a shared household maintenance application for multiple homes and vehicles. A React client reads a snapshot of each home and sends changes to a Spring Boot service. One relational database holds the business data and uploaded files. The application can run locally or inside Home Assistant Ingress.
 
-This document describes the implementation at schema version V13. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
+This document describes the implementation at schema version V14. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
 
 ## Where to start
 
@@ -107,8 +107,8 @@ Paths below are relative to `api/`. Always send explicit `houseId` for scoped re
 | `POST home/group/icon` | Multipart `groupName` and one `file` for a custom group |
 | `GET home/group/icon/{id}` | PNG thumbnail scoped by `houseId` |
 | `POST appliance`, `POST task` | JSON `ApplianceRequest` or `TaskRequest` |
-| `GET sample-tasks`, `POST sample-tasks` | Shared list or JSON `SampleTaskRequest`. Edits include the sample task's `revision`. |
-| `POST sample-tasks/{id}/delete` | JSON `{revision}` for the sample task |
+| `GET sample-tasks`, `POST sample-tasks` | Shared list or JSON `SampleTaskRequest`. The optional `list` query is `SAMPLE` (default), `LANDLORD` or `TENANT`. Edits include the task's `revision`. |
+| `POST sample-tasks/{id}/delete` | JSON `{revision}` for the task. Uses the same `list` query. |
 | `POST complete/{taskId}` | Multipart `Completion` with optional repeated `attachments` and legacy `file` |
 | `POST undo/{entryId}` | Latest completion for the task only. The ID identifies the service entry. |
 | `GET files/{entryId}`, `GET files/{entryId}/{attachmentId}` | Legacy receipt or individual service attachment |
@@ -165,6 +165,8 @@ The dashboard splits snapshots by `home.vehicle`. Vehicles use the same cover, n
 ### Sample Tasks
 
 Sample tasks store a title, optional notes and an optional frequency. V13 adds nullable `interval_count` and `unit_name` columns. Both are null for existing ideas. When supplied, both fields must pass the same validation as scheduled tasks. The sidebar page loads the shared list separately, ordered by title and ID. Edits and deletes lock the sample row and check its revision. The list is available before home setup, stays outside plans and notifications, and survives individual home deletion.
+
+Rental Reference reuses the Sample Tasks editor and API. V14 adds a `task_list` discriminator to `sample_task` with a `SAMPLE` default for existing rows. Landlord and tenant lists start empty. Reads, edits and deletes are scoped to the selected list.
 
 ### Scheduling, completion and undo
 

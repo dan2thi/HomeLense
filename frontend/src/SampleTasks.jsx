@@ -3,18 +3,32 @@ import { repeat } from './calendar'
 import Icon from './Icon'
 import { RichNotes, NotesPreview } from './RichNotes'
 
-export default function SampleTasks({ tasks, edit, busy, loading }) {
+export default function SampleTasks(props) {
   return (
     <>
       <div className="section-top sample-tasks-heading">
         <h1>Sample Tasks</h1>
-        <button className="add" disabled={busy || !tasks} onClick={() => edit('sampleTask')}>
-          <Icon name="plus" size={16} />
-          Add sample task
-        </button>
+        <AddReferenceTask {...props} label="sample task" />
       </div>
       <p>Keep maintenance ideas here until you’re ready to schedule them.</p>
-      {loading && <p className="space" role="status">Loading sample tasks…</p>}
+      <ReferenceTaskList {...props} label="sample task" />
+    </>
+  )
+}
+
+export function AddReferenceTask({ tasks, edit, busy, label }) {
+  return (
+    <button className="add" disabled={busy || !tasks} onClick={() => edit('sampleTask')}>
+      <Icon name="plus" size={16} />
+      Add {label}
+    </button>
+  )
+}
+
+export function ReferenceTaskList({ tasks, edit, busy, loading, label }) {
+  return (
+    <>
+      {loading && <p className="space" role="status">Loading {label}s…</p>}
       {tasks && (
         <div className="box space sample-tasks">
           {tasks.map(task => (
@@ -30,24 +44,24 @@ export default function SampleTasks({ tasks, edit, busy, loading }) {
               </div>
             </article>
           ))}
-          {!tasks.length && <p className="empty">No sample tasks yet.</p>}
+          {!tasks.length && <p className="empty">No {label}s yet.</p>}
         </div>
       )}
     </>
   )
 }
 
-export function SampleTaskDialog({ type, item, submit, ...dialog }) {
+export function SampleTaskDialog({ type, item, submit, label = 'sample task', ...dialog }) {
   if (type === 'deleteSampleTask') {
     return (
-      <Dialog {...dialog} title="Delete sample task?" submitText="Delete sample task" destructive
+      <Dialog {...dialog} title={`Delete ${label}?`} submitText={`Delete ${label}`} destructive
         onSave={() => submit('sample-tasks/' + item.id + '/delete', { revision: item.revision })}>
-        <p className="note">Delete “{item.title}” from Sample Tasks?</p>
+        <p className="note">Delete “{item.title}”?</p>
       </Dialog>
     )
   }
   return (
-    <Dialog {...dialog} title={item.id ? 'Edit sample task' : 'Add sample task'} submitText="Save sample task"
+    <Dialog {...dialog} title={(item.id ? 'Edit ' : 'Add ') + label} submitText={`Save ${label}`}
       onSave={fd => submit('sample-tasks', {
         id: item.id, revision: item.revision, ...Object.fromEntries(fd),
         intervalCount: fd.has('intervalCount') ? Number(fd.get('intervalCount')) : null,

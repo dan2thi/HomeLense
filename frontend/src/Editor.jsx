@@ -7,6 +7,10 @@ import { addDays, fmt, repeat, inSeason, monthLabels, rollForward } from './cale
 
 export function Dialog({ title, children, close, busy, error, onSave, submitText, destructive, canSave = true }) {
   const modal = useRef(null)
+  const header = <div className="line">
+    <h2>{title}</h2>
+    <button type="button" className="plain" disabled={busy} onClick={close}>Close</button>
+  </div>
   useLayoutEffect(() => {
     const dialog = modal.current
     dialog.showModal()
@@ -23,19 +27,14 @@ export function Dialog({ title, children, close, busy, error, onSave, submitText
         if (!busy) close()
       }}
     >
-      <form
+      {onSave ? <form
         id="form"
         onSubmit={(event) => {
           event.preventDefault()
           if (canSave && !busy) onSave(new FormData(event.currentTarget))
         }}
       >
-        <div className="line">
-          <h2>{title}</h2>
-          <button type="button" className="plain" disabled={busy} onClick={close}>
-            Close
-          </button>
-        </div>
+        {header}
         {children}
         <div role="alert" className="error">
           {error}
@@ -48,7 +47,7 @@ export function Dialog({ title, children, close, busy, error, onSave, submitText
             Cancel
           </button>
         </div>
-      </form>
+      </form> : <div className="dialog-body">{header}{children}</div>}
     </dialog>
   )
 }
