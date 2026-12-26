@@ -129,6 +129,7 @@ export default function Dashboard({ homes: items, notifications, open, add, addV
         <Metric label="OVERDUE" value={late} icon="late" tint="red" />
         <Metric label="DUE SOON" value={soon} icon="clock" />
         <Metric label="HOMES" value={homes.length} icon="houses" tint="gray" />
+        <Metric label="VEHICLES" value={vehicles.length} icon="vehicle" tint="gray" />
         <Metric label="AVG CARE" value={care == null ? '–' : care + '%'} icon="care" tint="red" />
       </div>
       <DashboardSection type="home" items={homes} open={open} add={add} />

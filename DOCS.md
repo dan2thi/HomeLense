@@ -20,7 +20,7 @@ Use **Manage** to edit the details or cover photo. **Delete vehicle** and **Dele
 
 ## Your dashboard
 
-The greeting follows the device clock. Overdue and due-soon totals include homes and vehicles. Due soon covers today through the next seven days. The Homes count includes only homes. Average care takes the mean of the individual scores of homes and vehicles with at least one active task. A dash indicates that no score is available.
+The greeting follows the device clock. Overdue and due-soon totals include homes and vehicles. Due soon covers today through the next seven days. The dashboard shows separate counts for homes and vehicles. Average care takes the mean of the individual scores of homes and vehicles with at least one active task. A dash indicates that no score is available.
 
 Use **Profile** to set a local name and **Notifications** to see the upcoming and overdue work for every home and vehicle. Use **All homes** or **All vehicles** to return to the dashboard.
 
