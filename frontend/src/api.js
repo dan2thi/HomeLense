@@ -5,9 +5,9 @@ export async function loadHomes() {
   return response.json()
 }
 
-export async function loadSampleTasks(signal) {
-  const response = await fetch('api/sample-tasks', { cache: 'no-store', signal })
-  if (!response.ok) throw Error('Cannot load sample tasks. Check the server and refresh.')
+export async function loadSampleTasks(list, signal) {
+  const response = await fetch('api/sample-tasks?' + new URLSearchParams({ list }), { cache: 'no-store', signal })
+  if (!response.ok) throw Error('Cannot load this task list. Check the server and refresh.')
   return response.json()
 }
 

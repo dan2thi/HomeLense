@@ -12,6 +12,7 @@ import TaskPage from './TaskPage'
 import PaintPage from './PaintPage'
 import UtilityPage from './UtilityPage'
 import SampleTasks, { SampleTaskDialog } from './SampleTasks'
+import RentalReference from './RentalReference'
 import { Editor, Dialog } from './Editor'
 
 function profileLabel() {
@@ -38,6 +39,7 @@ export default function App() {
   const [homeLoadError, setHomeLoadError] = useState('')
   const [sampleTasks, setSampleTasks] = useState(null)
   const [sampleLoadError, setSampleLoadError] = useState('')
+  const [rentalList, setRentalList] = useState('LANDLORD')
   const [page, setPage] = useState('Home')
   const [group, setGroup] = useState(null)
   const [taskId, setTaskId] = useState(null)
@@ -56,7 +58,10 @@ export default function App() {
   const setup = creating || page === 'Edit'
   const vehicle = creating ? page === 'Add vehicle' : data?.home.vehicle
   const samples = page === 'Sample Tasks'
-  const pageError = error || (samples ? sampleLoadError : homeLoadError)
+  const rental = page === 'Rental Reference'
+  const taskList = samples ? 'SAMPLE' : rental ? rentalList : null
+  const referenceLabel = samples ? 'sample task' : rentalList === 'LANDLORD' ? 'landlord task' : 'tenant task'
+  const pageError = error || (taskList ? sampleLoadError : homeLoadError)
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
     try {
@@ -71,15 +76,17 @@ export default function App() {
       .catch((err) => setHomeLoadError(err.message))
   }, [])
   useEffect(() => {
-    if (!samples) return
+    if (!taskList) return
     const controller = new AbortController()
-    loadSampleTasks(controller.signal)
-      .then(setSampleTasks)
+    loadSampleTasks(taskList, controller.signal)
+      .then(tasks => {
+        if (!controller.signal.aborted) setSampleTasks(tasks)
+      })
       .catch(err => {
         if (!controller.signal.aborted) setSampleLoadError(err.message)
       })
     return () => controller.abort()
-  }, [samples])
+  }, [taskList])
   useEffect(() => {
     if (notice) {
       const timer = setTimeout(() => setNotice(''), 4000)
@@ -89,13 +96,21 @@ export default function App() {
 
   function go(target, selectedGroup = null) {
     setError('')
-    if (target === 'Sample Tasks' && !samples) {
+    if (target !== page && (target === 'Sample Tasks' || target === 'Rental Reference')) {
       setSampleTasks(null)
       setSampleLoadError('')
+      if (target === 'Rental Reference') setRentalList('LANDLORD')
     }
     setGroup(selectedGroup)
     setPage(target)
     window.scrollTo(0, 0)
+  }
+  function selectRentalList(list) {
+    if (list === rentalList) return
+    setSampleTasks(null)
+    setSampleLoadError('')
+    setError('')
+    setRentalList(list)
   }
   function open(id, task) {
     setHouseId(id)
@@ -122,18 +137,20 @@ export default function App() {
     setError('')
     try {
       const sampleWrite = path === 'sample-tasks' || path.startsWith('sample-tasks/')
-      await save(path, body, sampleWrite || creating ? null : data?.home)
       if (sampleWrite) {
-        const updated = await loadSampleTasks().catch(() => null)
+        await save(path + '?' + new URLSearchParams({ list: taskList }), body, null)
+        const updated = await loadSampleTasks(taskList).catch(() => null)
         close()
         setSampleTasks(updated)
         if (updated) {
-          setNotice(path.endsWith('/delete') ? 'Sample task deleted' : 'Sample task saved')
+          const label = samples ? 'Sample task' : 'Rental task'
+          setNotice(label + (path.endsWith('/delete') ? ' deleted' : ' saved'))
         } else {
-          setSampleLoadError('Change saved. Refresh to see the updated sample tasks.')
+          setSampleLoadError('Change saved. Refresh to see the updated task list.')
         }
         return true
       }
+      await save(path, body, creating ? null : data?.home)
       const updated = await loadHomes().catch(() => null)
       close()
       if (path === 'deleteHome') {
@@ -163,6 +180,7 @@ export default function App() {
   }
 
   const dialogProps = { close, error, busy, submit }
+  const referenceProps = { tasks: sampleTasks, edit, busy, loading: !sampleTasks && !pageError }
   return (
     <>
       <aside id="rail" aria-label="Navigation">
@@ -176,8 +194,9 @@ export default function App() {
             ['Notifications', 'bell'],
             ['Profile', 'user'],
             ['Sample Tasks', 'checklist'],
+            ['Rental Reference', 'checklist'],
           ].map(([text, icon]) => {
-            const active = (['Notifications', 'Sample Tasks'].includes(page) ? page : 'Home') === text
+            const active = (page === 'Notifications' || taskList ? page : 'Home') === text
             return (
               <button
                 key={text}
@@ -233,7 +252,9 @@ export default function App() {
             </div>
           )}
           {samples ? (
-            <SampleTasks tasks={sampleTasks} edit={edit} busy={busy} loading={!sampleTasks && !pageError} />
+            <SampleTasks {...referenceProps} />
+          ) : rental ? (
+            <RentalReference {...referenceProps} label={referenceLabel} list={rentalList} selectList={selectRentalList} />
           ) : !homes ? (
             !pageError && 'Loading homes and vehicles…'
           ) : setup ? (
@@ -293,7 +314,7 @@ export default function App() {
           <p className="space">This name is saved in this browser.</p>
         </Dialog>
       ) : editor?.type === 'sampleTask' || editor?.type === 'deleteSampleTask' ? (
-        <SampleTaskDialog {...editor} {...dialogProps} />
+        <SampleTaskDialog {...editor} {...dialogProps} label={referenceLabel} />
       ) : (
         editor && <Editor {...editor} {...dialogProps} data={data} clearError={() => setError('')} />
       )}

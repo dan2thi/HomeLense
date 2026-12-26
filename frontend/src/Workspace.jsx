@@ -44,19 +44,28 @@ function TaskRow({ task: t, data, edit, appliance }) {
   )
 }
 
-export function HistoryRow({ entry: e, data, edit, appliance, taskOnly = false, newest = false }) {
+export function HistoryAttachments({ entry, houseId }) {
+  const query = '?' + new URLSearchParams({ houseId })
+  const base = 'api/files/' + entry.id
+  if (!entry.fileName && !entry.attachments?.length) return null
+  return (
+    <div className="history-attachments">
+      {entry.fileName && <a href={base + query} download>Download receipt or photo</a>}
+      {entry.attachments?.map(file => (
+        <a key={file.id} href={base + '/' + file.id + query} download>{file.fileName}</a>
+      ))}
+    </div>
+  )
+}
+
+function HistoryRow({ entry: e, data, edit, appliance }) {
   const latest = data.tasks.find((t) => t.id === e.taskId)?.lastDone === e.done
   return (
     <div className="row">
       <div className="grow">
-        {taskOnly && <div className="task-history-date">
-          <span className="task-history-dot" aria-hidden="true" />
-          <strong>{fmt(e.done)}</strong>
-          {newest && <span className="hd-pill is-done">Latest</span>}
-        </div>}
         <small>
           {[
-            !taskOnly && fmt(e.done),
+            fmt(e.done),
             e.groupName,
             appliance(e.applianceId),
             e.who,
@@ -65,21 +74,9 @@ export function HistoryRow({ entry: e, data, edit, appliance, taskOnly = false, 
             .filter(Boolean)
             .join(' · ')}
         </small>
-        {!taskOnly && <strong>{e.title}</strong>}
+        <strong>{e.title}</strong>
         <p className="note">{e.notes}</p>
-        {e.fileName && (
-          <a href={'api/files/' + e.id + '?houseId=' + data.home.id} download>
-            Download receipt or photo
-          </a>
-        )}
-        {!!e.attachments?.length && (
-          <div className="history-attachments">
-            {e.attachments.map(file => (
-              <a key={file.id} href={'api/files/' + e.id + '/' + file.id + '?houseId=' + data.home.id}
-                download>{file.fileName}</a>
-            ))}
-          </div>
-        )}
+        <HistoryAttachments entry={e} houseId={data.home.id} />
       </div>
       <b>{e.cost == null ? '' : money(e.cost)}</b>
       {latest && (

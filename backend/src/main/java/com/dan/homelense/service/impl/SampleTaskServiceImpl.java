@@ -2,6 +2,7 @@ package com.dan.homelense.service.impl;
 
 import com.dan.homelense.dto.SampleTaskRequest;
 import com.dan.homelense.entity.SampleTask;
+import com.dan.homelense.entity.ReferenceList;
 import com.dan.homelense.repository.SampleTaskRepository;
 import com.dan.homelense.service.SampleTaskService;
 import java.util.List;
@@ -21,13 +22,14 @@ public class SampleTaskServiceImpl implements SampleTaskService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SampleTask> list() {
-        return tasks.findAllByOrderByTitleAscIdAsc();
+    public List<SampleTask> list(ReferenceList taskList) {
+        return tasks.findByTaskListOrderByTitleAscIdAsc(taskList);
     }
 
     @Override
-    public void save(SampleTaskRequest input) {
-        SampleTask task = input.id() == null ? new SampleTask() : forChange(input.id(), input.revision());
+    public void save(ReferenceList taskList, SampleTaskRequest input) {
+        SampleTask task = input.id() == null ? new SampleTask() : forChange(taskList, input.id(), input.revision());
+        task.taskList = taskList;
         task.title = Rules.name(input.title());
         if (input.intervalCount() != null || input.unitName() != null) {
             Rules.frequency(input.intervalCount(), input.unitName());
@@ -42,13 +44,13 @@ public class SampleTaskServiceImpl implements SampleTaskService {
     }
 
     @Override
-    public void delete(long id, Long revision) {
-        tasks.delete(forChange(id, revision));
+    public void delete(ReferenceList taskList, long id, Long revision) {
+        tasks.delete(forChange(taskList, id, revision));
     }
 
-    private SampleTask forChange(long id, Long revision) {
-        Rules.check(revision != null && revision >= 0, "A sample task revision is required.");
-        SampleTask task = tasks.findForUpdateById(id).orElseThrow(Rules::missing);
+    private SampleTask forChange(ReferenceList taskList, long id, Long revision) {
+        Rules.check(revision != null && revision >= 0, "A task revision is required.");
+        SampleTask task = tasks.findForUpdateByIdAndTaskList(id, taskList).orElseThrow(Rules::missing);
         if (task.revision != revision) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Refresh to see the latest data.");
         }

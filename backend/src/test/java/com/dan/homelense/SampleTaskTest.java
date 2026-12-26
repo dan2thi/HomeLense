@@ -1,5 +1,7 @@
 package com.dan.homelense;
 
+import com.dan.homelense.entity.ReferenceList;
+
 import com.dan.homelense.config.Ingress;
 import com.dan.homelense.service.HomeService;
 import com.dan.homelense.service.SampleTaskService;
@@ -41,7 +43,7 @@ class SampleTaskTest {
         write(mvc, path, """
                 {"title":"  Inspect eaves  ","notes":"  Look for gaps.  "}
                 """).andExpect(status().isOk());
-        var original = samples.list().getFirst();
+        var original = samples.list(ReferenceList.SAMPLE).getFirst();
         mvc.perform(get(path)).andExpect(jsonPath("$[0].title").value("Inspect eaves"))
                 .andExpect(jsonPath("$[0].notes").value("Look for gaps."))
                 .andExpect(jsonPath("$[0].intervalCount").doesNotExist())
@@ -75,7 +77,7 @@ class SampleTaskTest {
         write(mvc, path, update).andExpect(status().isConflict());
         write(mvc, path, "{\"id\":" + original.id + ",\"title\":\"Missing revision\"}")
                 .andExpect(status().isBadRequest());
-        var updated = samples.list().getFirst();
+        var updated = samples.list(ReferenceList.SAMPLE).getFirst();
         mvc.perform(get(path)).andExpect(jsonPath("$[0].title").value("Check eaves before spring"))
                 .andExpect(jsonPath("$[0].intervalCount").value(2))
                 .andExpect(jsonPath("$[0].unitName").value("years"))
@@ -96,6 +98,43 @@ class SampleTaskTest {
         write(mvc, removal, latestRevision).andExpect(status().isOk());
         write(mvc, removal, latestRevision).andExpect(status().isNotFound());
         mvc.perform(get(path)).andExpect(content().json("[]"));
+    }
+
+    @Test
+    void rentalListsKeepTheirOwnTasksAndRevisions() throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(ingress).build();
+        String path = "/api/sample-tasks";
+        String landlord = path + "?list=LANDLORD";
+        String tenant = path + "?list=TENANT";
+        write(mvc, landlord, """
+                {"title":"Inspect windows","intervalCount":1,"unitName":"years","notes":"Check the locks","notesFormat":"111110000000000"}
+                """).andExpect(status().isOk());
+        write(mvc, tenant, """
+                {"title":"Replace filters","intervalCount":3,"unitName":"months","notes":"Check filter size"}
+                """).andExpect(status().isOk());
+        var task = samples.list(ReferenceList.LANDLORD).getFirst();
+        mvc.perform(get(landlord)).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].notesFormat").value("111110000000000"))
+                .andExpect(jsonPath("$[0].unitName").value("years"));
+        mvc.perform(get(tenant)).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Replace filters"));
+        mvc.perform(get(path)).andExpect(content().json("[]"));
+        mvc.perform(get(path + "?list=UNKNOWN")).andExpect(status().isBadRequest());
+        String update = """
+                {"id":%d,"revision":%d,"title":"Check locks","intervalCount":2,"unitName":"years"}
+                """.formatted(task.id, task.revision);
+        write(mvc, path, update).andExpect(status().isNotFound());
+        write(mvc, tenant, update).andExpect(status().isNotFound());
+        String removal = path + "/" + task.id + "/delete?list=";
+        write(mvc, removal + "TENANT", "{\"revision\":" + task.revision + "}").andExpect(status().isNotFound());
+        write(mvc, landlord, update.replace("\"years\"", "\"unknown\"")).andExpect(status().isBadRequest());
+        write(mvc, landlord, update).andExpect(status().isOk());
+        mvc.perform(get(landlord)).andExpect(jsonPath("$[0].title").value("Check locks"));
+        write(mvc, landlord, update).andExpect(status().isConflict());
+        var updated = samples.list(ReferenceList.LANDLORD).getFirst();
+        write(mvc, removal + "LANDLORD", "{\"revision\":" + updated.revision + "}").andExpect(status().isOk());
+        mvc.perform(get(landlord)).andExpect(content().json("[]"));
+        mvc.perform(get(tenant)).andExpect(jsonPath("$.length()").value(1));
     }
 
     @Test
@@ -125,6 +164,8 @@ class SampleTaskTest {
                 select count(*) from sample_task where title='Existing' and notes='Text' and notes_format='1111'
                 and interval_count is null and unit_name is null
                 """, Integer.class));
+        config.target("14").load().migrate();
+        assertEquals("SAMPLE", db.queryForObject("select task_list from sample_task where title='Existing'", String.class));
     }
 
     private ResultActions write(MockMvc mvc, String path, String body) throws Exception {

@@ -36,7 +36,7 @@ Custom groups start with a tag icon. Hover over the tile or tab to it and select
 
 To remove an empty group, open it, select the trash icon beside the name and confirm **Delete group**. First move every task and appliance out, including archived or completed tasks and retired appliances. Custom groups disappear automatically when their last item moves. Removing a default group affects only the current home. You can reuse its name for a custom group later.
 
-Select a task in **Needs attention** or a group to open its dedicated page. The back button returns you to the overview or group you came from. Edit its details and save changes, or use **Log maintenance** above the task-specific history. The history lists the newest completion first. Use **Log work** on a task card to record a completion directly.
+Select a task in **Needs attention** or a group to open its dedicated page. The back button returns you to the overview or group you came from. Use **Log maintenance** in the task header or above **History**, which lists the newest completion first. Use **Log work** on a task card to record a completion directly.
 
 Group task badges use the home's local date. **Overdue** (red) means the due date has passed. **Upcoming** (blue) covers today through 21 days from today, inclusive. **Completed** (green) includes tasks due later than that and finished one-time tasks. Logging work records an actual completion in the task's history. Use the group filters to see tasks in each group or find archived tasks.
 
@@ -60,6 +60,10 @@ Use **Repeat every** and **Unit** to record how often you expect to do the work.
 
 Sample tasks stay in this list without a home or a due date. When you’re ready to schedule an idea, open the relevant home and add a task in its maintenance group.
 
+## Rental Reference
+
+Open **Rental Reference** below **Sample Tasks** and choose **Landlord Tasks** or **Tenant’s Tasks**. Each tab has its own shared list. Use the add button to enter a task name, frequency and formatted notes. You can edit or delete an entry from its tab. Reference tasks are available without setting up a home and stay outside maintenance plans and notifications.
+
 ## Formatting notes
 
 Tasks, sample tasks and appliances share the same **Notes** editor. Select text and choose **B**, **I** or **U** for bold, italic or underline. Choose the bulleted or numbered list button to format one or more lines. Press Enter for another item and Enter again on an empty item to finish the list.
@@ -82,7 +86,7 @@ Select a month, or use Previous and Next to change years. Projected dates are es
 
 Use **Log work** to enter a completion date, cost in CAD, time in minutes, person or contractor, notes and optional attachments. Use Add to select up to ten PDF, JPEG or PNG files of up to 5 MB each. Remove any unwanted files before saving. Log only one completion per task per day and enter dates in chronological order.
 
-**Undo** removes the latest completion and its attachments and restores the previous due date. Check the task after undoing if you edited it in the meantime.
+Select a logged entry in the task’s **History** to open its details and download attachments. **Undo** removes the latest completion and its attachments and restores the previous due date. Check the task after undoing if you edited it in the meantime.
 
 ## Appliances and records
 
