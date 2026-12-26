@@ -107,6 +107,7 @@ Paths below are relative to `api/`. Always send explicit `houseId` for scoped re
 | `POST home/group/icon` | Multipart `groupName` and one `file` for a custom group |
 | `GET home/group/icon/{id}` | PNG thumbnail scoped by `houseId` |
 | `POST appliance`, `POST task` | JSON `ApplianceRequest` or `TaskRequest` |
+| `POST task/{id}/delete` | Permanently delete a task only when it has no linked service entries. Remove an unused custom group icon in the same transaction. |
 | `GET sample-tasks`, `POST sample-tasks` | Shared list or JSON `SampleTaskRequest`. The optional `list` query is `SAMPLE` (default), `LANDLORD` or `TENANT`. Edits include the task's `revision`. |
 | `POST sample-tasks/{id}/delete` | JSON `{revision}` for the task. Uses the same `list` query. |
 | `POST complete/{taskId}` | Multipart `Completion` with optional repeated `attachments` and legacy `file` |

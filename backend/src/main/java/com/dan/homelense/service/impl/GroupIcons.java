@@ -48,11 +48,15 @@ final class GroupIcons {
         find(houseId, current).ifPresent(icon -> icon.groupName = replacement);
     }
 
-    // Moving the last device or standalone task removes the derived custom group.
     void afterMove(long houseId, String previous, String current) {
         if (previous == null || previous.equalsIgnoreCase(current)) return;
-        find(houseId, previous).ifPresent(icon -> {
-            if (!inUse(houseId, previous)) icons.delete(icon);
+        removeIfUnused(houseId, previous);
+    }
+
+    // Moving or deleting the last device or standalone task removes the derived custom group.
+    void removeIfUnused(long houseId, String name) {
+        find(houseId, name).ifPresent(icon -> {
+            if (!inUse(houseId, name)) icons.delete(icon);
         });
     }
 }

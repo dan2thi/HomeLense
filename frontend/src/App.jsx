@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { loadHomes, loadSampleTasks, save } from './api'
 import { newHouse } from './calendar'
+import { groupNames } from './groups'
 import Icon from './Icon'
 import logo from './assets/logo.png'
 import wordmark from './assets/name.png'
@@ -162,10 +163,18 @@ export default function App() {
       }
       if (creating) go('Home')
       if (page === 'Edit' || path === 'home/group/delete') go('Overview')
+      const deletedTask = editor?.type === 'deleteTask'
+      if (deletedTask) {
+        const home = updated?.find(h => h.home.id === houseId)
+        const target = home && group && groupNames(home).find(name =>
+          name.toLowerCase() === editor.item.groupName.toLowerCase())
+        setTaskId(null)
+        go('Overview', target)
+      }
       if (updated) {
         setHomes(updated)
         if (path === 'home/group/rename') setGroup(body.newName)
-        setNotice(path === 'home/group/delete' ? 'Group deleted' : 'Saved')
+        setNotice(deletedTask ? 'Task deleted' : path === 'home/group/delete' ? 'Group deleted' : 'Saved')
         return true
       } else {
         setError('Saved. Refresh to see the latest data.')

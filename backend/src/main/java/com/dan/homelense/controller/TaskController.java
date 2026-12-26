@@ -26,6 +26,11 @@ public class TaskController {
         service.save(houseId, rev, input);
     }
 
+    @PostMapping("/task/{id}/delete")
+    public void delete(@RequestParam long houseId, @RequestParam long rev, @PathVariable long id) {
+        service.delete(houseId, rev, id);
+    }
+
     @PostMapping("/complete/{id}")
     public void complete(@RequestParam(defaultValue = "1") long houseId, @RequestParam long rev,
                          @PathVariable long id, @ModelAttribute Completion completion,

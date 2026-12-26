@@ -218,11 +218,14 @@ function GroupDetails({group, data, edit, back, busy, rename, groups, openTask})
   const job = t => <Job key={t.id} task={t} group={group} today={data.today} edit={edit} openTask={openTask}/>
   const add = id => edit('task',{groupName:group.name,applianceId:id})
   return <div className="hd">
-    <button className="plain hd-back" onClick={back}><Icon name="back" size={16}/>{data.home.name}</button>
     <div className="hd-top">
-      <div className="group-heading">
-        <GroupTitle key={group.name} group={group} groups={groups} busy={busy} rename={rename} edit={edit}/>
-        <p>{count(tasks.length)}</p>
+      <div className="group-header">
+        <div className="group-heading">
+          <button className="plain hd-back" onClick={back}><Icon name="back" size={16}/>{data.home.name}</button>
+          <GroupTitle key={group.name} group={group} groups={groups} busy={busy} rename={rename} edit={edit}/>
+          <p>{count(tasks.length)}</p>
+        </div>
+        {data.home.coverPhoto && <img className="group-cover" src={data.home.coverPhoto} alt="" />}
       </div>
       <div className="hd-actions">
         {!data.home.vehicle && <button onClick={() => edit('appliance',{groupName:group.name})}>+ Add appliance</button>}

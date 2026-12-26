@@ -54,6 +54,8 @@ class ServiceAttachmentTest {
 
         mvc.perform(multipart("/api/complete/1?rev=1").file(photo).file(invoice)
                 .header("X-HomeLense","1").param("done","2024-01-20")).andExpect(status().isOk());
+        mvc.perform(post("/api/task/1/delete?houseId=1&rev=2").header("X-HomeLense","1"))
+                .andExpect(status().isBadRequest());
         mvc.perform(get("/api/state"))
                 .andExpect(jsonPath("$.entries[0].attachments.length()").value(2))
                 .andExpect(jsonPath("$.entries[0].attachments[0].fileName").value("filter.jpg"))
@@ -85,5 +87,8 @@ class ServiceAttachmentTest {
         mvc.perform(post("/api/undo/1?rev=2").header("X-HomeLense","1")).andExpect(status().isOk());
         assertEquals(0, db.queryForObject("select count(*) from service_attachment",Integer.class));
         mvc.perform(get("/api/files/1/"+second)).andExpect(status().isNotFound());
+        mvc.perform(post("/api/task/1/delete?houseId=1&rev=3").header("X-HomeLense","1"))
+                .andExpect(status().isOk());
+        assertEquals(0, db.queryForObject("select count(*) from chore", Integer.class));
     }
 }

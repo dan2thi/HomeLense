@@ -30,13 +30,17 @@ Use the sun and moon buttons at the bottom of the sidebar to switch between ligh
 
 Open a home card to see its details, care score and tasks due within seven days or overdue. Use **Manage** to edit the home and **Search** to find a group, appliance or task. **Colors & paint** opens the room and paint catalog. **Utilities** opens the utility tracker. **Documents** opens Home records and files from service history.
 
-Select a group to see appliances with their tasks, followed by standalone tasks. Use **Add appliance** to register a device. Choose **Add task** on a device to link the new task to it, or use the button at the top and leave **Appliance** set to **None** for a standalone task. You can also type a custom group when adding an appliance or standalone task. Moving an appliance moves its linked tasks with it.
+Select a group to see appliances with their tasks, followed by standalone tasks. The group header shows the home or vehicle cover photo when available. Use **Add appliance** to register a device. Choose **Add task** on a device to link the new task to it, or use the button at the top and leave **Appliance** set to **None** for a standalone task. You can also type a custom group when adding an appliance or standalone task. Moving an appliance moves its linked tasks with it.
 
 Custom groups start with a tag icon. Hover over the tile or tab to it and select the pencil in the upper-right corner. On touch screens the pencil is always visible. Select **Choose icon**, pick a PNG or JPG up to 5 MB and select **Save icon**. Repeat to replace it. Renaming a group keeps its icon. Built-in groups always keep their original icons.
 
 To remove an empty group, open it, select the trash icon beside the name and confirm **Delete group**. First move every task and appliance out, including archived or completed tasks and retired appliances. Custom groups disappear automatically when their last item moves. Removing a default group affects only the current home. You can reuse its name for a custom group later.
 
 Select a task in **Needs attention** or a group to open its dedicated page. The back button returns you to the overview or group you came from. Use **Log maintenance** in the task header or above **History**, which lists the newest completion first. Use **Log work** on a task card to record a completion directly.
+
+On the task page, use **Snooze** to move **Next due** by 1, 3 or 5 days, 1, 2 or 3 weeks, or 1, 3 or 6 months. Each click adds to the displayed date, starting from today in the home’s time zone if the task is overdue. Seasonal windows still apply. Choose **Save changes** to keep the new date or **Reset changes** to discard all edits. Snoozing leaves the repeat settings and history unchanged.
+
+If **History** is empty, select **Delete task** and confirm to permanently remove the task. Tasks with logged maintenance can be archived to keep their history.
 
 Group task badges use the home's local date. **Overdue** (red) means the due date has passed. **Upcoming** (blue) covers today through 21 days from today, inclusive. **Completed** (green) includes tasks due later than that and finished one-time tasks. Logging work records an actual completion in the task's history. Use the group filters to see tasks in each group or find archived tasks.
 

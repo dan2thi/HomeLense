@@ -68,6 +68,10 @@ function advance(s, unit, n) {
   const last = addDays(nextMonth(m, 1) + '-01', -1).slice(-2)
   return m + '-' + (s.slice(-2) > last ? last : s.slice(-2))
 }
+export function snoozeDate(due, today, unit, amount, mask) {
+  const next = rollForward(advance(due < today ? today : due, unit, amount), mask)
+  return next <= '2500-12-31' ? next : null
+}
 function forecast(tasks, year, today) {
   const out = [],
     start = year + '-01-01',
