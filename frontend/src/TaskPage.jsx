@@ -102,6 +102,7 @@ export default function TaskPage({ data, taskId, group, go, edit, busy, error, s
               {task.lastDone === entry.done && (
                 <button type="button" className="plain" disabled={busy} onClick={() => edit('undo', entry)}>Undo</button>
               )}
+              <HistoryAttachments entry={entry} houseId={data.home.id} />
             </div>
           ))}
         </div> : <p className="hd-card hd-empty">No maintenance has been logged for this task yet.</p>}

@@ -48,13 +48,14 @@ public class TaskController {
 
     @GetMapping("/files/{id}")
     public ResponseEntity<byte[]> file(@RequestParam(defaultValue = "1") long houseId,
-                                       @PathVariable long id) {
-        return Attachments.download(service.file(houseId, id));
+                                       @PathVariable long id, @RequestParam(required = false) Integer previewPage) {
+        return Attachments.serve(service.file(houseId, id), previewPage);
     }
 
     @GetMapping("/files/{entryId}/{attachmentId}")
     public ResponseEntity<byte[]> attachment(@RequestParam(defaultValue = "1") long houseId,
-                                             @PathVariable long entryId, @PathVariable long attachmentId) {
-        return Attachments.download(service.attachment(houseId, entryId, attachmentId));
+                                             @PathVariable long entryId, @PathVariable long attachmentId,
+                                             @RequestParam(required = false) Integer previewPage) {
+        return Attachments.serve(service.attachment(houseId, entryId, attachmentId), previewPage);
     }
 }

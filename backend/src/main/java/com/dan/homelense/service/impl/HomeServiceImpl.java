@@ -27,6 +27,7 @@ public class HomeServiceImpl implements HomeService {
     private final ApplianceRepository appliances;
     private final ServiceEntryRepository entries;
     private final HomeRecordRepository records;
+    private final RecordAttachmentRepository recordAttachments;
     private final ServiceAttachmentRepository attachments;
     private final PaintRoomRepository rooms;
     private final PaintRepository paints;
@@ -39,7 +40,7 @@ public class HomeServiceImpl implements HomeService {
             ChoreRepository tasks,
             ApplianceRepository appliances,
             ServiceEntryRepository entries,
-            HomeRecordRepository records,
+            HomeRecordRepository records, RecordAttachmentRepository recordAttachments,
             ServiceAttachmentRepository attachments, PaintRoomRepository rooms, PaintRepository paints,
             RoomColorRepository colors, PaintPhotoRepository photos, UtilityBillRepository utilityBills) {
         this.houses = houses;
@@ -49,6 +50,7 @@ public class HomeServiceImpl implements HomeService {
         this.appliances = appliances;
         this.entries = entries;
         this.records = records;
+        this.recordAttachments = recordAttachments;
         this.attachments = attachments;
         this.rooms = rooms;
         this.paints = paints;
@@ -200,6 +202,9 @@ public class HomeServiceImpl implements HomeService {
         var jobs = tasks.findByHouseIdOrderByDueAscTitleAsc(house.id);
         var icons = groupIcons.metadata(house.id);
         var documents = records.findByHouseIdOrderByRecordedDescIdDesc(house.id);
+        var byRecord = recordAttachments.findMetadataForHouse(house.id).stream()
+                .collect(java.util.stream.Collectors.groupingBy(RecordAttachmentInfo::recordId));
+        documents.forEach(record -> record.attachments = byRecord.getOrDefault(record.id, List.of()));
         if (house.vehicle) {
             return new HomeSnapshot(house, today(house), jobs, List.of(), icons, documents,
                     history, List.of(), List.of(), List.of());

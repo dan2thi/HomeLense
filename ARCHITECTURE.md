@@ -2,7 +2,7 @@
 
 HomeLense is a shared household maintenance application for multiple homes and vehicles. A React client reads a snapshot of each home and sends changes to a Spring Boot service. One relational database holds the business data and uploaded files. The application can run locally or inside Home Assistant Ingress.
 
-This document describes the implementation at schema version V14. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
+This document describes the implementation at schema version V15. Use [AGENTS.md](AGENTS.md) for change instructions and test commands, [README.md](README.md) for setup, and [DOCS.md](DOCS.md) for user workflows. When these diverge, trace the running code, migrations and tests before editing.
 
 ## Where to start
 
@@ -112,7 +112,8 @@ Paths below are relative to `api/`. Always send explicit `houseId` for scoped re
 | `POST complete/{taskId}` | Multipart `Completion` with optional repeated `attachments` and legacy `file` |
 | `POST undo/{entryId}` | Latest completion for the task only. The ID identifies the service entry. |
 | `GET files/{entryId}`, `GET files/{entryId}/{attachmentId}` | Legacy receipt or individual service attachment |
-| `POST record`, `GET record/{id}/file` | Multipart `RecordRequest` with optional `file`, or download |
+| `POST record` | Multipart `RecordRequest` with optional repeated `attachments` and legacy `file` |
+| `GET record/{id}/file`, `GET record/{id}/file/{attachmentId}` | Download a legacy file or an individual record attachment |
 | `POST paint-room`, `POST paint-room/{id}/colors` | JSON `PaintRoomRequest` or complete ordered array of `RoomColorRequest` |
 | `POST paint`, `POST paint/{id}/photos` | Multipart `PaintRequest` with optional `photos`, or append repeated `photos` |
 | `GET paint/{id}/photos/{photoId}` | Image bytes with stored media type |
@@ -220,11 +221,13 @@ Spring multipart limits are 5 MB per file and 51 MB per request. Check `api.js`,
 | Group icon | One JPG or PNG up to 5 MB and 40 megapixels. The server saves a PNG thumbnail up to 120 pixels on the longest side. Built-in groups retain their icons after renaming. |
 | Home cover | The browser accepts JPEG/PNG/WebP up to 15 MB and center-crops to 800 × 500 JPEG. JSON carries the data URL. The backend checks JPEG markers and a 900,000-character limit. Null preserves, blank clears. |
 | Service log | Up to ten PDF/JPEG/PNG uploads across repeated `attachments` and legacy `file`. Old receipts share entry IDs. New attachments have their own IDs. |
-| Home record | One optional PDF/JPEG/PNG in `record_file`, keyed by record ID. A second file needs another record. |
+| Home record | Up to ten PDF/JPEG/PNG files per record, including any legacy `record_file`. V15 adds `record_attachment` rows that cascade from their parent records. Snapshots include file metadata only. |
 | Paint | Up to ten JPEG/PNG photos per paint across uploads. ImageIO checks format and dimensions up to 40 million pixels. Photos render via an image endpoint. |
 | Bill | One optional unlocked PDF with 1–20 pages. Scans without usable text require manual values. The original file lives in `utility_bill_file`. |
 
 Service and record uploads use declared media types for extension selection. Paint and utility uploads have extra format checks. `Attachments.download` sends an attachment response as octet-stream. Resolve the home-scoped parent before loading file bytes and check the secondary ID where applicable. Never log full snapshots, PDF text or binary payloads.
+
+Downloads for maintenance, records and utility bills accept an optional one-based `previewPage` parameter. The same ownership checks apply. JPEG and PNG previews use the original image bytes. PDFBox renders the requested PDF page as a bounded PNG and returns the page count in `X-Preview-Pages`. The browser shows the preview in a shared dialog. Paint photos use their existing image endpoint.
 
 ## Verification and known boundaries
 

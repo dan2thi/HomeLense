@@ -28,6 +28,7 @@
 .utility-history table { width:100%; border-collapse:collapse; font-size:13px; white-space:nowrap; }
 .utility-history th { text-align:left; font-weight:650; color:var(--muted); padding:12px; background:var(--subtle); }
 .utility-history td { padding:12px; border-top:1px solid var(--line); }
+.utility-history .attachment-name { max-width: 180px; white-space: normal; }
 .utility-row-actions { display:flex; gap:3px; }
 .utility-history a { color:var(--green); }
 @media(max-width:650px) { .utility-summary .hd-card { flex-basis:130px; } .utility-chart,.utility-form { padding:14px; } }

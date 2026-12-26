@@ -10,6 +10,7 @@ BEGIN;
 DELETE FROM service_attachment;
 DELETE FROM receipt;
 DELETE FROM record_file;
+DELETE FROM record_attachment;
 DELETE FROM utility_bill_file;
 DELETE FROM paint_photo;
 DELETE FROM room_color;

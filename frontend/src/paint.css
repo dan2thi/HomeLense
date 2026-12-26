@@ -28,7 +28,7 @@
 .paint-link { color:var(--green); display:flex; gap:5px; justify-self:start; align-items:center; }
 .paint-gallery { margin-top:12px; }
 .paint-gallery > small { margin-top:8px; }
-.paint-gallery a.attachment-preview { display:block; }
+.paint-gallery button.attachment-preview { display:block; padding: 0; }
 .paint-notes { margin:8px 0; }
 .paint-no-catalog { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 @media(max-width:650px) {
@@ -37,3 +37,5 @@
   .paint-map-row input { grid-column:1/3; grid-row:2; }
   .paint-map-row .paint-icon { grid-column:3; grid-row:1/3; }
 }
+.paint-attachment-caption { display: flex; align-items: center; }
+.paint-attachment-caption small { min-width: 0; flex: 1; }

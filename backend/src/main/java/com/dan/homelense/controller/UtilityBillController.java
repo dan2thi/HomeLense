@@ -25,7 +25,8 @@ public class UtilityBillController {
         service.delete(houseId,rev,id);
     }
     @GetMapping("/{id}/file")
-    public ResponseEntity<byte[]> file(@RequestParam long houseId,@PathVariable long id) {
-        return Attachments.download(service.download(houseId,id));
+    public ResponseEntity<byte[]> file(@RequestParam long houseId, @PathVariable long id,
+                                        @RequestParam(required = false) Integer previewPage) {
+        return Attachments.serve(service.download(houseId, id), previewPage);
     }
 }
