@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { fmt, money } from './calendar'
 import { previewUtilityBill } from './api'
-import { utilityKinds, chartUsage, displayUnit, billsForYear, availableYears } from './utilities'
+import { utilityKinds, chartUsage, dailyUsage, displayUnit, billsForYear, availableYears } from './utilities'
 import DatePicker from './DatePicker'
 import Icon from './Icon'
 import { AttachmentLink } from './AttachmentPreview'
@@ -11,6 +11,14 @@ import './utilities.css'
 const number = value => Number(value).toLocaleString('en-CA', {maximumFractionDigits: 4})
 const shortDate = date => fmt(date, {month:'short',day:'numeric'})
 const period = b => shortDate(b.periodStart) + ' – ' + shortDate(b.periodEnd)
+function dailyLabel(bill, unit) {
+  const daily = dailyUsage(bill)
+  if (!daily) return null
+  const { days, average } = daily
+  const value = average > 0 && average < 0.01 ? '<0.01' : average.toLocaleString('en-CA', {maximumFractionDigits: 2})
+  const label = value + ' ' + unit + '/day'
+  return { label, detail: 'Daily average: ' + label + ' (' + days + (days === 1 ? ' day)' : ' days)') }
+}
 const series = {
   usage: [{key:'usage', label:'Usage', color:'var(--chart-blue)', value:chartUsage}],
   electricity: [{key:'electricityCost',label:'Electricity',color:'var(--chart-orange)'}],
@@ -22,7 +30,11 @@ const series = {
 }
 
 function Chart({title, bills, lines, unit, currency=false}) {
-  const data = bills.map(b => ({bill:b, values:lines.map(s => s.value ? s.value(b) : Number(b[s.key]))}))
+  const data = bills.map(bill => ({
+    bill,
+    values: lines.map(s => s.value ? s.value(bill) : Number(bill[s.key])),
+    daily: currency ? null : dailyLabel(bill, unit),
+  }))
   const vals = data.flatMap(d => d.values)
   const lo = Math.min(0,...vals), hi = Math.max(0,...vals)
   const span = hi-lo || 1
@@ -30,7 +42,8 @@ function Chart({title, bills, lines, unit, currency=false}) {
   const scale = [1,2,2.5,5,10].map(n=>n*step).find(n=>n>=span/4) || step*10
   const low = Math.floor(lo/scale)*scale, high = Math.max(low+scale,Math.ceil(hi/scale)*scale)
   const ticks = Array.from({length:Math.round((high-low)/scale)+1},(_,i)=>low+i*scale)
-  const width = Math.max(680, bills.length * (lines.length===3?100:76)+90)
+  const columnWidth = Math.max(lines.length === 3 ? 100 : 76, ...data.map(d => d.daily ? d.daily.label.length * 6 + 12 : 0))
+  const width = Math.max(680, bills.length * columnWidth + 90)
   const left = 75, right = 15, top=16, bottom=218
   const groupWidth = (width-left-right)/Math.max(1,bills.length)
   const barWidth = Math.min(33,(groupWidth-14)/lines.length)
@@ -41,19 +54,21 @@ function Chart({title, bills, lines, unit, currency=false}) {
     {lines.length>1 && <div className="utility-legend">{lines.map(s=><span key={s.key}><i style={{background:s.color}}/>{s.label}</span>)}</div>}
     {bills.length ? <div className="utility-chart-scroll">
       <svg viewBox={'0 0 '+width+' 268'} width={width} height="268" role="img" aria-label={title+' per billing period. Exact values are in the bill history below.'}>
+        {!currency && <desc>{data.map(({bill,daily}) => daily && period(bill) + ' · ' + daily.detail).join('. ')}</desc>}
         {ticks.map(t=><g key={t}>
           <line x1={left} x2={width-right} y1={y(t)} y2={y(t)} className={Math.abs(t)<1e-9?'utility-zero':'utility-gridline'}/>
           <text x={left-9} y={y(t)+4} textAnchor="end" className="utility-axis">{currency?'$':''}{t.toLocaleString('en-CA',{maximumFractionDigits:2})}</text>
         </g>)}
-        {data.map(({bill,values},i)=>{
+        {data.map(({bill,values,daily},i)=>{
           const cx = left+groupWidth*(i+0.5)
           return <g key={bill.id}>
             {values.map((v,j)=><rect key={lines[j].key} x={cx-lines.length*barWidth/2+j*barWidth+2}
               y={Math.min(y(v),y(0))} width={Math.max(1,barWidth-4)} height={Math.abs(y(v)-y(0)) || 1}
               rx="3" style={{fill:lines[j].color}}>
-              <title>{period(bill)} · {lines[j].label}: {format(v)}</title>
+              <title>{period(bill)} · {lines[j].label}: {format(v)}{daily && ' · ' + daily.detail}</title>
             </rect>)}
             <text className="utility-axis" x={cx} y={bottom+19} textAnchor="middle">{shortDate(bill.periodEnd)}</text>
+            {daily && <text className="utility-axis utility-daily" x={cx} y={bottom+36} textAnchor="middle">{daily.label}</text>}
           </g>
         })}
       </svg>

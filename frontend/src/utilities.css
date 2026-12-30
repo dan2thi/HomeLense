@@ -14,7 +14,7 @@
 .utility-gridline { stroke:var(--line); stroke-dasharray:3 3; }
 .utility-zero { stroke:var(--muted); stroke-width:1; }
 .utility-axis { font:11px 'Segoe UI',system-ui,sans-serif; fill:var(--muted); }
-.utility-axis-sub { font-size:9px; }
+.utility-daily { font-weight:600; fill:var(--green); }
 .utility-legend { display:flex; flex-wrap:wrap; gap:8px 20px; margin:10px 0; }
 .utility-legend span { display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; }
 .utility-legend i { width:10px; height:10px; border-radius:2px; }
