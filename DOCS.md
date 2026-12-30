@@ -52,6 +52,8 @@ On a room card, choose **Map colors** and select a surface and paint for each ro
 
 ## Utilities
 
+Each usage bar shows the period total by height. Below its end date, the chart shows average daily usage in kWh/day for electricity or m³/day for gas and water. Hover over a bar to see the total, daily average and number of days between the two billing dates.
+
 Open **Utilities** under Home Properties, then select Electricity, Gas or Water. Upload a text-based PDF (up to 5 MB, 20 pages) from SaskPower, SaskEnergy or City of Saskatoon. Apache PDFBox and local Java parsers read the bill; no AI or internet connection is used. Review the extracted dates, usage and relevant current-period charges before saving. If extraction fails, enter the values manually and optionally retain the PDF. Duplicate files and identical billing periods for the same utility and home are rejected.
 
 Electricity shows usage in kWh and period cost including electrical charges, surcharges and taxes, not previous balances. Gas shows usage in cubic metres only (equalized payment installments are ignored). Water shows usage in cubic metres (original cubic feet retained) and grouped costs for water plus water service charge, sewer plus sewer service charge, and infrastructure. Stormwater, recycling and waste charges are excluded. Select the year based on each period's end date; unrecorded periods are not plotted. Bill history allows editing, deleting and downloading the original PDF.
